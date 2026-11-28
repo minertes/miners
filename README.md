@@ -1,41 +1,101 @@
 # miners
 
-Fast GPU miners for new PoW coins, packaged for Hive OS.
-Every release states its dev fee.
+Optimized GPU miners for new proof-of-work coins, packaged for **Hive OS** and **Windows**.
+Built from the coins' own source code with faster kernels. Every package states its dev fee.
 
-| Coin | Miner | Version | GPUs | Dev fee | Download |
-|---|---|---|---|---|---|
-| Genoryn Krypton (GNR) | genorynkh8 (kh8 kernel) | 1.0.54.4 | NVIDIA, RTX 20xx and newer | 5 % | [genorynkh8-1.0.54.4.tar.gz](https://raw.githubusercontent.com/minertes/miners/main/gnr/genorynkh8-1.0.54.4.tar.gz) |
-| Genoryn Krypton (GNR), Windows | genorynkh8 (kh8 kernel) | 1.0.54.4 | NVIDIA, RTX 20xx and newer | 5 % | [genorynkh8-1.0.54.4-windows.zip](https://raw.githubusercontent.com/minertes/miners/main/gnr/genorynkh8-1.0.54.4-windows.zip) |
+| Coin | Miner | Version | Platform | GPUs | Dev fee | Download |
+|---|---|---|---|---|---|---|
+| Genoryn Krypton (GNR) | genorynkh8 | 1.0.54.4 | Hive OS / Linux | NVIDIA RTX 20xx+ | 5 % | [genorynkh8-1.0.54.4.tar.gz](https://raw.githubusercontent.com/minertes/miners/main/gnr/genorynkh8-1.0.54.4.tar.gz) |
+| Genoryn Krypton (GNR) | genorynkh8 | 1.0.54.4 | Windows 10/11 | NVIDIA RTX 20xx+ | 5 % | [genorynkh8-1.0.54.4-windows.zip](https://raw.githubusercontent.com/minertes/miners/main/gnr/genorynkh8-1.0.54.4-windows.zip) |
 
-## Genoryn Krypton (GNR) on Hive OS
+---
 
-1. In the Genoryn wallet open Receive, press *Publish short form* once and copy your
-   short address (`gnrs1...`).
-2. Hive OS → Wallets → Add wallet: coin `GNR`, address = your short address.
-3. Flight Sheet: coin `GNR`, that wallet, pool *Configure in miner*, miner **Custom** →
-   Setup Miner Config:
-   - Installation URL: `https://raw.githubusercontent.com/minertes/miners/main/gnr/genorynkh8-1.0.54.4.tar.gz`
-   - Wallet and worker template: `%WAL%`
-   - Pool URL: `https://genoryn.io`
-   - Extra config arguments (optional): `--devices 0,1`
-4. Apply the Flight Sheet to the rig. The log shows `kh8 self-test passed` for each GPU.
+## genorynkh8 — Genoryn Krypton (KryptoHash v1)
 
-Dev fee: each GPU mines 3 minutes of every hour (5 %) for the developer, announced in the log.
-Mining needs only a public address: never enter a recovery phrase in Hive OS.
+### Why it is faster
 
-SHA-256 of `gnr/genorynkh8-1.0.54.4.tar.gz`:
-`7e5bb6972046bef8e8eb4aefd8998a2709e88b9bae998a4ee091155c73ce78ec`
+| | Stock miner | genorynkh8 |
+|---|---|---|
+| Kernel | 1 thread per hash | **kh8**: 8 threads per hash, coalesced memory reads |
+| Several GPUs | worked one after another | **one process per GPU**, all busy at once |
+| Remote node | GPU waits on every request | node polled in the background, **no stalls** |
+| Shares | sent before the next launch | sent in the background |
 
-## Genoryn Krypton (GNR) on Windows
+KryptoHash is memory bound, so the gain follows the card's memory bandwidth.
 
-1. Download `gnr/genorynkh8-1.0.54.4-windows.zip`, right-click it and choose *Extract All*.
-2. In the extracted folder double-click `START.bat`. The first time it asks for your GNR address
-   and saves it in `address.txt`. One window opens per GPU.
-3. Short address `gnrs1...`: publish it once in the Genoryn wallet (Receive, *Publish short form*);
-   the full `gnr1...` address always works.
-4. NVIDIA driver 525 or newer; no CUDA toolkit needed. Same kh8 kernel, self-test and 5 % dev fee.
-   Measured: RTX 5080 ~114 MH/s, RTX 3090 ~65-81 MH/s (GDDR6X memory temperature matters).
+**Measured**
 
-SHA-256 of `gnr/genorynkh8-1.0.54.4-windows.zip`:
-`b4d071fb90de2f3c6e9ceecf97c2f257c763dec2c7b9fe15c9188db44e1b0662`
+| GPU | Hashrate |
+|---|---|
+| RTX 5080 (250 W) | ~114 MH/s |
+| RTX 3090 | ~65–81 MH/s (depends on GDDR6X memory temperature) |
+
+### Safety by design
+
+- **Self-test at start:** every GPU checks kh8 against the CPU (`kh8 self-test passed`). If the test
+  fails, that GPU uses the original kernel. A wrong share is never sent.
+- **Every share is verified on the CPU** before it is submitted.
+- **The miner refuses work that does not pay the address it mines for.**
+- **Checksum before start:** the Hive OS launcher runs the miner only if its SHA-256 matches.
+- **Only a public address is needed.** No recovery words, password or wallet file, ever.
+
+### Dev fee: 5 %, disclosed
+
+Each GPU mines **3 minutes of every 60** for the developer and 57 minutes for you. The miner prints
+`dev fee 5%` at start and a line each time it switches. The window starts at a random point of the
+hour in each GPU process.
+
+---
+
+## Quick start: Hive OS
+
+1. **Wallet** → Add wallet: coin `GNR`, address = your **short** address `gnrs1...`
+   (Genoryn wallet → Receive → *Publish short form*, once).
+2. **Flight Sheet**: coin `GNR`, that wallet, pool *Configure in miner*, miner **Custom** → Setup Miner Config:
+
+   | Field | Value |
+   |---|---|
+   | Installation URL | `https://raw.githubusercontent.com/minertes/miners/main/gnr/genorynkh8-1.0.54.4.tar.gz` |
+   | Wallet and worker template | `%WAL%` |
+   | Pool URL | `https://genoryn.io` (or `http://<LAN IP>:30334` of your own node) |
+   | Extra config arguments | optional, e.g. `--devices 0,1` |
+
+3. Apply the Flight Sheet to the rig. Logs: `/var/log/miner/custom/genorynkh8.log`.
+
+## Quick start: Windows
+
+1. Download the Windows zip, right-click → **Extract All**.
+2. Double-click **`START.bat`** in the extracted folder and paste your GNR address
+   (short `gnrs1...` once published, or the full `gnr1...`). One window opens per GPU.
+3. NVIDIA driver 525 or newer. No CUDA toolkit needed.
+
+> Windows Defender may flag any miner as "CoinMiner". That is a generic warning for mining
+> software; compare `krypton-miner.exe` with `krypton-miner.exe.sha256` if in doubt.
+
+---
+
+## Verify your download
+
+| File | SHA-256 |
+|---|---|
+| `gnr/genorynkh8-1.0.54.4.tar.gz` | `7e5bb6972046bef8e8eb4aefd8998a2709e88b9bae998a4ee091155c73ce78ec` |
+| `gnr/genorynkh8-1.0.54.4-windows.zip` | `b4d071fb90de2f3c6e9ceecf97c2f257c763dec2c7b9fe15c9188db44e1b0662` |
+
+```
+sha256sum genorynkh8-1.0.54.4.tar.gz                              # Linux
+certutil -hashfile genorynkh8-1.0.54.4-windows.zip SHA256         # Windows
+```
+
+## Changelog
+
+**1.0.54.4**
+- Node watched with a cheap tip check each second; a template is fetched only when a block arrives
+  (stays within the node's rate limits with many GPUs behind one IP).
+- Node polling and share submission moved off the GPU loop: no stalls on remote nodes.
+- Dev fee address embedded in full; no node has to resolve it.
+- Windows build: extract check, full addresses accepted, one window per GPU.
+
+## License
+
+Genoryn Krypton is licensed under MIT or Apache-2.0; the license files ship in every package.
+The kh8 kernel and the packaging are distributed in binary form.
