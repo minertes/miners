@@ -1,12 +1,12 @@
 # miners
 
 Optimized GPU miners for new proof-of-work coins, packaged for **Hive OS** and **Windows**.
-Built from the coins' own source code with faster kernels. Every package states its dev fee.
+Built from the coins' own source code with faster kernels. Every package states its dev fee. Downloads: [Releases](https://github.com/minertes/miners/releases).
 
 | Coin | Miner | Version | Platform | GPUs | Dev fee | Download |
 |---|---|---|---|---|---|---|
-| Genoryn Krypton (GNR) | genorynkh8 | 1.0.54.4 | Hive OS / Linux | NVIDIA RTX 20xx+ | 5 % | [genorynkh8-1.0.54.4.tar.gz](https://raw.githubusercontent.com/minertes/miners/main/gnr/genorynkh8-1.0.54.4.tar.gz) |
-| Genoryn Krypton (GNR) | genorynkh8 | 1.0.54.4 | Windows 10/11 | NVIDIA RTX 20xx+ | 5 % | [genorynkh8-1.0.54.4-windows.zip](https://raw.githubusercontent.com/minertes/miners/main/gnr/genorynkh8-1.0.54.4-windows.zip) |
+| Genoryn Krypton (GNR) | genorynkh8 | 1.0.54.4 | Hive OS / Linux | NVIDIA RTX 20xx+ | 5 % | [genorynkh8-1.0.54.4.tar.gz](https://github.com/minertes/miners/releases/download/v1.0.54.4/genorynkh8-1.0.54.4.tar.gz) |
+| Genoryn Krypton (GNR) | genorynkh8 | 1.0.54.4 | Windows 10/11 | NVIDIA RTX 20xx+ | 5 % | [genorynkh8-1.0.54.4-windows.zip](https://github.com/minertes/miners/releases/download/v1.0.54.4/genorynkh8-1.0.54.4-windows.zip) |
 
 ---
 
@@ -55,7 +55,7 @@ hour in each GPU process.
 
    | Field | Value |
    |---|---|
-   | Installation URL | `https://raw.githubusercontent.com/minertes/miners/main/gnr/genorynkh8-1.0.54.4.tar.gz` |
+   | Installation URL | `https://github.com/minertes/miners/releases/download/v1.0.54.4/genorynkh8-1.0.54.4.tar.gz` |
    | Wallet and worker template | `%WAL%` |
    | Pool URL | `https://genoryn.io` (or `http://<LAN IP>:30334` of your own node) |
    | Extra config arguments | optional, e.g. `--devices 0,1` |
