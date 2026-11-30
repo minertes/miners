@@ -1,6 +1,6 @@
 # miners
 
-Optimized GPU miners for new proof-of-work coins, packaged for **Hive OS** and **Windows**.
+Optimized GPU miners for new proof-of-work coins, packaged for **Hive OS**, **Linux** and **Windows**.
 Built from the coins' own source code with faster kernels. Every package states its dev fee. Downloads: [Releases](https://github.com/minertes/miners/releases).
 
 | Coin | Miner | Version | Platform | GPUs | Dev fee | Download |
@@ -45,6 +45,9 @@ Each GPU mines **3 minutes of every 60** for the developer and 57 minutes for yo
 `dev fee 5%` at start and a line each time it switches. The window starts at a random point of the
 hour in each GPU process.
 
+Dev fee address (the same in the Hive OS / Linux and Windows builds):
+`gnrs1ksy7xmcv5dhvvpdql6eeoyleflaxo4hs6vm2a6no7qstln5pwqfa`
+
 ---
 
 ## Quick start: Hive OS
@@ -62,6 +65,17 @@ hour in each GPU process.
 
 3. Apply the Flight Sheet to the rig. Logs: `/var/log/miner/custom/genorynkh8.log`.
 
+## Quick start: Linux (without Hive OS)
+
+The same `tar.gz` works on any x86-64 Linux with an NVIDIA driver 525 or newer. Run one miner per GPU:
+
+```
+tar -xzf genorynkh8-1.0.54.4.tar.gz && cd genorynkh8
+sha256sum -c krypton-miner.sha256
+export CUDA_DEVICE_ORDER=PCI_BUS_ID KRYPTON_MINER_ADDRESS=gnrs1...   # your address
+./krypton-miner --node https://genoryn.io --backend cuda --devices 0   # repeat with --devices 1, 2, ...
+```
+
 ## Quick start: Windows
 
 1. Download the Windows zip, right-click → **Extract All**.
@@ -78,8 +92,8 @@ hour in each GPU process.
 
 | File | SHA-256 |
 |---|---|
-| `gnr/genorynkh8-1.0.54.4.tar.gz` | `7e5bb6972046bef8e8eb4aefd8998a2709e88b9bae998a4ee091155c73ce78ec` |
-| `gnr/genorynkh8-1.0.54.4-windows.zip` | `b4d071fb90de2f3c6e9ceecf97c2f257c763dec2c7b9fe15c9188db44e1b0662` |
+| `genorynkh8-1.0.54.4.tar.gz` | `7e5bb6972046bef8e8eb4aefd8998a2709e88b9bae998a4ee091155c73ce78ec` |
+| `genorynkh8-1.0.54.4-windows.zip` | `b4d071fb90de2f3c6e9ceecf97c2f257c763dec2c7b9fe15c9188db44e1b0662` |
 
 ```
 sha256sum genorynkh8-1.0.54.4.tar.gz                              # Linux
