@@ -5,8 +5,8 @@ Built from the coins' own source code with faster kernels. Every package states 
 
 | Coin | Miner | Version | Platform | GPUs | Dev fee | Download |
 |---|---|---|---|---|---|---|
-| Genoryn Krypton (GNR) | genorynkh8 | 1.0.54.4 | Hive OS / Linux | NVIDIA RTX 20xx+ | 5 % | [genorynkh8-1.0.54.4.tar.gz](https://github.com/minertes/miners/releases/download/v1.0.54.4/genorynkh8-1.0.54.4.tar.gz) |
-| Genoryn Krypton (GNR) | genorynkh8 | 1.0.54.4 | Windows 10/11 | NVIDIA RTX 20xx+ | 5 % | [genorynkh8-1.0.54.4-windows.zip](https://github.com/minertes/miners/releases/download/v1.0.54.4/genorynkh8-1.0.54.4-windows.zip) |
+| Genoryn Krypton (GNR) | genorynkh8 | 1.0.54.6 | Hive OS / Linux | NVIDIA RTX 20xx+ | 5 % | [genorynkh8-1.0.54.6.tar.gz](https://github.com/minertes/miners/releases/download/v1.0.54.6/genorynkh8-1.0.54.6.tar.gz) |
+| Genoryn Krypton (GNR) | genorynkh8 | 1.0.54.6 | Windows 10/11 | NVIDIA RTX 20xx+ | 5 % | [genorynkh8-1.0.54.6-windows.zip](https://github.com/minertes/miners/releases/download/v1.0.54.6/genorynkh8-1.0.54.6-windows.zip) |
 
 ---
 
@@ -58,7 +58,7 @@ Dev fee address (the same in the Hive OS / Linux and Windows builds):
 
    | Field | Value |
    |---|---|
-   | Installation URL | `https://github.com/minertes/miners/releases/download/v1.0.54.4/genorynkh8-1.0.54.4.tar.gz` |
+   | Installation URL | `https://github.com/minertes/miners/releases/download/v1.0.54.6/genorynkh8-1.0.54.6.tar.gz` |
    | Wallet and worker template | `%WAL%` |
    | Pool URL | `https://genoryn.io` (or `http://<LAN IP>:30334` of your own node) |
    | Extra config arguments | optional, e.g. `--devices 0,1` |
@@ -70,7 +70,7 @@ Dev fee address (the same in the Hive OS / Linux and Windows builds):
 The same `tar.gz` works on any x86-64 Linux with an NVIDIA driver 525 or newer. Run one miner per GPU:
 
 ```
-tar -xzf genorynkh8-1.0.54.4.tar.gz && cd genorynkh8
+tar -xzf genorynkh8-1.0.54.6.tar.gz && cd genorynkh8
 sha256sum -c krypton-miner.sha256
 export CUDA_DEVICE_ORDER=PCI_BUS_ID KRYPTON_MINER_ADDRESS=gnrs1...   # your address
 ./krypton-miner --node https://genoryn.io --backend cuda --devices 0   # repeat with --devices 1, 2, ...
@@ -92,15 +92,19 @@ export CUDA_DEVICE_ORDER=PCI_BUS_ID KRYPTON_MINER_ADDRESS=gnrs1...   # your addr
 
 | File | SHA-256 |
 |---|---|
-| `genorynkh8-1.0.54.4.tar.gz` | `7e5bb6972046bef8e8eb4aefd8998a2709e88b9bae998a4ee091155c73ce78ec` |
-| `genorynkh8-1.0.54.4-windows.zip` | `b4d071fb90de2f3c6e9ceecf97c2f257c763dec2c7b9fe15c9188db44e1b0662` |
+| `genorynkh8-1.0.54.6.tar.gz` | `38acd7abef47807400cf6bbbf8c351ae4f6f8ced0143992acfec290e93b9092d` |
+| `genorynkh8-1.0.54.6-windows.zip` | `336e6d61efe5351b785043c765be00761e0f44b748c4a7012206934b9da4210e` |
 
 ```
-sha256sum genorynkh8-1.0.54.4.tar.gz                              # Linux
-certutil -hashfile genorynkh8-1.0.54.4-windows.zip SHA256         # Windows
+sha256sum genorynkh8-1.0.54.6.tar.gz                              # Linux
+certutil -hashfile genorynkh8-1.0.54.6-windows.zip SHA256         # Windows
 ```
 
 ## Changelog
+
+**1.0.54.6**
+- Maintenance release: same miner, features and 5 % dev fee as 1.0.54.4. Internal packaging change
+  only; no action needed for existing rigs beyond pointing the Installation URL at this version.
 
 **1.0.54.4**
 - Node watched with a cheap tip check each second; a template is fetched only when a block arrives
