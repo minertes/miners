@@ -7,6 +7,7 @@ Built from the coins' own source code with faster kernels. Every package states 
 |---|---|---|---|---|---|---|
 | Genoryn Krypton (GNR) | genorynkh8 | 1.0.54.6 | Hive OS / Linux | NVIDIA RTX 20xx+ | 5 % | [genorynkh8-1.0.54.6.tar.gz](https://github.com/minertes/miners/releases/download/v1.0.54.6/genorynkh8-1.0.54.6.tar.gz) |
 | Genoryn Krypton (GNR) | genorynkh8 | 1.0.54.6 | Windows 10/11 | NVIDIA RTX 20xx+ | 5 % | [genorynkh8-1.0.54.6-windows.zip](https://github.com/minertes/miners/releases/download/v1.0.54.6/genorynkh8-1.0.54.6-windows.zip) |
+| QUBIQOIN (QBQ) | qubiqoinkh8 | 1.0.1.1 | Hive OS / Linux | NVIDIA RTX 20xx+ | 5 % | [qubiqoinkh8-1.0.1.1.tar.gz](https://github.com/minertes/miners/releases/download/qbq-v1.0.1.1/qubiqoinkh8-1.0.1.1.tar.gz) |
 
 ---
 
@@ -88,12 +89,55 @@ export CUDA_DEVICE_ORDER=PCI_BUS_ID KRYPTON_MINER_ADDRESS=gnrs1...   # your addr
 
 ---
 
+## qubiqoinkh8 — QUBIQOIN (QBQ, KryptoHash v1)
+
+Same kh8 kernel and one-process-per-GPU design as genorynkh8, built from the QUBIQOIN v1.0.1 source.
+The public QUBIQOIN API is read-only, so the package also carries the QUBIQOIN node (`qubiqoind`,
+mainnet, automatic updates off). It starts on the rig, syncs in seconds to minutes, and the miners
+use it. It checks the mainnet genesis block and refuses any other chain.
+
+| GPU | Hashrate |
+|---|---|
+| RTX 5080 (Hive OS, ~240 W) | ~114 MH/s |
+
+### Quick start: Hive OS
+
+1. **Wallet** → Add wallet: coin `QBQ` (type it if Hive OS does not list it), address = your
+   QUBIQOIN address `qbq1...` (63 characters). Put the address in the **Address** field, not the name.
+2. **Flight Sheet**: coin `QBQ`, that wallet, pool *Configure in miner*, miner **Custom** → Setup Miner Config:
+
+   | Field | Value |
+   |---|---|
+   | Installation URL | `https://github.com/minertes/miners/releases/download/qbq-v1.0.1.1/qubiqoinkh8-1.0.1.1.tar.gz` |
+   | Wallet and worker template | `%WAL%` |
+   | Pool URL | **`local`** (the node bundled in the package). Hive OS does not save the field empty. |
+   | Hash algorithm | `kryptohash` (display only) |
+   | Extra config arguments | optional, e.g. `--devices 0,1` |
+
+   Do not swap the two URL fields: the package link goes into **Installation URL**, `local` into
+   **Pool URL**. If the rig shows *Unable to install miner*, check this first.
+3. Apply the Flight Sheet to the rig. After 1–3 minutes `tail -n 30 /var/log/miner/custom/qubiqoinkh8.log`
+   shows `node synced`, `kernel kh8`, `kh8 self-test passed` and accepted shares.
+
+### Dev fee: 5 %, disclosed
+
+Each GPU process mines **3 minutes of every 60** for the developer (random start in the hour).
+
+Dev fee address: `qbq1qnecuy8lszh9c3jn8dwtj0mg7h5m3qtw53r5zptj4gd0vf8k6xduqrj5lhq`
+
+> **Known issue in 1.0.1.1:** on Hive OS the miner runs in JSON mode, and the `dev fee` messages are
+> not written to the log. The fee works exactly as described above. The log messages will be fixed in
+> the next version.
+
+---
+
 ## Verify your download
 
 | File | SHA-256 |
 |---|---|
 | `genorynkh8-1.0.54.6.tar.gz` | `38acd7abef47807400cf6bbbf8c351ae4f6f8ced0143992acfec290e93b9092d` |
 | `genorynkh8-1.0.54.6-windows.zip` | `336e6d61efe5351b785043c765be00761e0f44b748c4a7012206934b9da4210e` |
+| `qubiqoinkh8-1.0.1.1.tar.gz` | `aa2a8ee6af29bc1b00debc7bdf3bf7fd1275dd2572befb1db4bc88ec831fc73e` |
 
 ```
 sha256sum genorynkh8-1.0.54.6.tar.gz                              # Linux
@@ -114,6 +158,8 @@ certutil -hashfile genorynkh8-1.0.54.6-windows.zip SHA256         # Windows
 - Windows build: extract check, full addresses accepted, one window per GPU.
 
 ## License
+
+QUBIQOIN is licensed under MIT or Apache-2.0; the license files ship in the package.
 
 Genoryn Krypton is licensed under MIT or Apache-2.0; the license files ship in every package.
 The kh8 kernel and the packaging are distributed in binary form.
