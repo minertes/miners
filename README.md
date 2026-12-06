@@ -116,8 +116,26 @@ use it. It checks the mainnet genesis block and refuses any other chain.
 
    Do not swap the two URL fields: the package link goes into **Installation URL**, `local` into
    **Pool URL**. If the rig shows *Unable to install miner*, check this first.
-3. Apply the Flight Sheet to the rig. After 1–3 minutes `tail -n 30 /var/log/miner/custom/qubiqoinkh8.log`
-   shows `node synced`, `kernel kh8`, `kh8 self-test passed` and accepted shares.
+3. Apply the Flight Sheet to the rig.
+
+**First start: the node syncs before mining.** On a new rig the bundled node first downloads the chain.
+Until it has the whole chain the GPUs stay idle and Hive OS shows no hashrate. This is normal and
+happens once per rig (the chain stays in `/var/lib/qubiqoinkh8`). It takes from a few seconds to
+several minutes, longer as the chain grows. Watch it with:
+
+```
+tail -n 15 /var/log/miner/custom/qubiqoinkh8.log
+```
+
+| Log line | Meaning |
+|---|---|
+| `node syncing: height 1216 of 1341, 2 peers` | still downloading the chain: wait |
+| `node synced: height 1341, 2 peers` | done, the miners start now |
+| `kernel kh8` / `kh8 self-test passed` | each GPU checked its kernel |
+| `"event":"share" ... "result":"accepted"` | mining |
+
+If the log file does not exist, the package is not installed: check that **Installation URL** has the
+package link and **Pool URL** is `local` (`grep CUSTOM_ /hive-config/wallet.conf` shows what the rig received).
 
 ### Dev fee: 5 %, disclosed
 
