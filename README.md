@@ -166,7 +166,7 @@ Cards need 6 GB of VRAM or more; the ~4.5 GB dataset is built once at start (abo
 | GPU | Hashrate |
 |---|---|
 | RTX 5090 (Hive OS, 450 W) | ~140 MH/s |
-| 2× RTX 5080 (Hive OS) | ~146 MH/s (~73 per GPU) |
+| 2× RTX 5080 (Hive OS) | ~149.5 MH/s (~74.8 per GPU) |
 
 ### Quick start: Hive OS
 
