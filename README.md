@@ -8,7 +8,7 @@ Built from the coins' own source code with faster kernels. Every package states 
 | Genoryn Krypton (GNR) | genorynkh8 | 1.0.54.6 | Hive OS / Linux | NVIDIA RTX 20xx+ | 5 % | [genorynkh8-1.0.54.6.tar.gz](https://github.com/minertes/miners/releases/download/v1.0.54.6/genorynkh8-1.0.54.6.tar.gz) |
 | Genoryn Krypton (GNR) | genorynkh8 | 1.0.54.6 | Windows 10/11 | NVIDIA RTX 20xx+ | 5 % | [genorynkh8-1.0.54.6-windows.zip](https://github.com/minertes/miners/releases/download/v1.0.54.6/genorynkh8-1.0.54.6-windows.zip) |
 | QUBIQOIN (QBQ) | qubiqoinkh8 | 1.0.1.1 | Hive OS / Linux | NVIDIA RTX 20xx+ | 5 % | [qubiqoinkh8-1.0.1.1.tar.gz](https://github.com/minertes/miners/releases/download/qbq-v1.0.1.1/qubiqoinkh8-1.0.1.1.tar.gz) |
-| FDCX (FearDC) | fdcxminer | 0.20.0.1 (pre-release) | Hive OS / Linux | NVIDIA / AMD, 6 GB+ | 2 % | [fdcxminer-0.20.0.1.tar.gz](https://github.com/minertes/miners/releases/download/fdcx-v0.20.0.1/fdcxminer-0.20.0.1.tar.gz) |
+| FDCX (FearDC) | fdcxminer | 0.20.0.1 | Hive OS / Linux | NVIDIA / AMD, 6 GB+ | 2 % | [fdcxminer-0.20.0.1.tar.gz](https://github.com/minertes/miners/releases/download/fdcx-v0.20.0.1/fdcxminer-0.20.0.1.tar.gz) |
 
 ---
 
@@ -165,7 +165,8 @@ Cards need 6 GB of VRAM or more; the ~4.5 GB dataset is built once at start (abo
 
 | GPU | Hashrate |
 |---|---|
-| RTX 5080 (Windows build, same code) | ~73 MH/s |
+| RTX 5090 (Hive OS, 450 W) | ~140 MH/s |
+| 2× RTX 5080 (Hive OS) | ~146 MH/s (~73 per GPU) |
 
 ### Quick start: Hive OS
 
