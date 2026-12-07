@@ -1,0 +1,228 @@
+diff --git a/libpoolprotocols/DevFee.h b/libpoolprotocols/DevFee.h
+new file mode 100644
+index 0000000..610e125
+--- /dev/null
++++ b/libpoolprotocols/DevFee.h
+@@ -0,0 +1,25 @@
++/*
++    DevFee.h - developer fee of this fdcxminer build.
++
++    In pool (stratum) mining the miner spends PERCENT of every hour (FEE_SECONDS of each
++    CYCLE_SECONDS) logged in to the same pool with ADDRESS instead of the user's address. The
++    start of the window inside the hour is random per process. Solo (gbt://) mining has no fee.
++    Every switch is written to the log ("dev fee ..."). See README.md.
++*/
++#pragma once
++
++namespace dev
++{
++namespace fdcx
++{
++namespace devfee
++{
++constexpr unsigned PERCENT = 2;
++constexpr unsigned CYCLE_SECONDS = 3600;
++constexpr unsigned FEE_SECONDS = CYCLE_SECONDS * PERCENT / 100;  // 72 s per hour
++constexpr unsigned CHECK_SECONDS = 5;
++constexpr unsigned MAX_TRIES = 2;  // failed fee logins in one window before it is skipped
++constexpr const char* ADDRESS = "fdcx1qnpgcaxwmaucldyt8typhpy39zqx0nl7u7hh8p3";
++}  // namespace devfee
++}  // namespace fdcx
++}  // namespace dev
+diff --git a/libpoolprotocols/PoolManager.cpp b/libpoolprotocols/PoolManager.cpp
+index ffa4537..dd0e8a0 100644
+--- a/libpoolprotocols/PoolManager.cpp
++++ b/libpoolprotocols/PoolManager.cpp
+@@ -1,6 +1,8 @@
+ #include <cstdint>
+ #include <chrono>
++#include <random>
+ 
++#include "DevFee.h"
+ #include "PoolManager.h"
+ 
+ using namespace std;
+@@ -14,11 +16,13 @@ PoolManager::PoolManager(PoolSettings _settings)
+     m_io_strand(boost::asio::make_strand(g_io_service)),
+     m_failovertimer(g_io_service),
+     m_submithrtimer(g_io_service),
+-    m_reconnecttimer(g_io_service)
++    m_reconnecttimer(g_io_service),
++    m_feetimer(g_io_service)
+ {
+     DEV_BUILD_LOG_PROGRAMFLOW(cnote, "PoolManager::PoolManager() begin");
+ 
+     m_this = this;
++    m_feePhase = std::random_device{}() % devfee::CYCLE_SECONDS;
+ 
+     m_currentWp.header = h256();
+ 
+@@ -72,8 +76,10 @@ void PoolManager::setClientHandlers()
+                     m_selectedHost = p_client->getConnection()->Host() + ep;
+             }
+ 
+-            cnote << "Established connection to " << m_selectedHost;
++            cnote << "Established connection to " << m_selectedHost
++                  << (m_feeActive ? " (dev fee)" : "");
+             m_connectionAttempt = 0;
++            m_feeTries = 0;
+ 
+             // Reset current WorkPackage
+             m_currentWp.job.clear();
+@@ -237,6 +243,7 @@ void PoolManager::stop()
+     {
+         m_async_pending.store(true, std::memory_order_relaxed);
+         m_stopping.store(true, std::memory_order_relaxed);
++        m_feetimer.cancel();
+ 
+         if (p_client && p_client->isConnected())
+         {
+@@ -381,6 +388,68 @@ void PoolManager::start()
+     m_async_pending.store(true, std::memory_order_relaxed);
+     m_connectionSwitches.fetch_add(1, std::memory_order_relaxed);
+     boost::asio::post(g_io_service, boost::asio::bind_executor(m_io_strand, boost::bind(&PoolManager::rotateConnect, this)));
++
++    m_feeStart = std::chrono::steady_clock::now();
++    cnote << "dev fee " << devfee::PERCENT << "%: in pool mining " << devfee::FEE_SECONDS
++          << " s of every hour mine for the developer (" << devfee::ADDRESS
++          << "); solo (gbt) mining has no fee";
++    m_feetimer.expires_after(std::chrono::seconds(devfee::CHECK_SECONDS));
++    m_feetimer.async_wait(boost::asio::bind_executor(m_io_strand, boost::bind(
++        &PoolManager::feetimer_elapsed, this, boost::asio::placeholders::error)));
++}
++
++unsigned long PoolManager::feeCycle()
++{
++    auto el = std::chrono::duration_cast<std::chrono::seconds>(
++        std::chrono::steady_clock::now() - m_feeStart).count();
++    return (unsigned long)((el + m_feePhase) / devfee::CYCLE_SECONDS);
++}
++
++void PoolManager::feetimer_elapsed(const boost::system::error_code& ec)
++{
++    if (ec || !m_running.load(std::memory_order_relaxed) || m_stopping.load(std::memory_order_relaxed))
++        return;
++
++    auto el = std::chrono::duration_cast<std::chrono::seconds>(
++        std::chrono::steady_clock::now() - m_feeStart).count();
++    unsigned pos = (unsigned)((el + m_feePhase) % devfee::CYCLE_SECONDS);
++    bool want = pos < devfee::FEE_SECONDS && feeCycle() != m_feeSkipCycle;
++    if (m_Settings.connections.empty() || m_activeConnectionIdx >= m_Settings.connections.size() ||
++        m_Settings.connections.at(m_activeConnectionIdx)->Family() != ProtocolFamily::STRATUM)
++        want = false;
++
++    if (want != m_feeActive)
++    {
++        m_feeActive = want;
++        m_feeTries = 0;
++        if (want)
++            cnote << "dev fee " << devfee::PERCENT << "%: mining for the developer for "
++                  << (devfee::FEE_SECONDS - pos) << " s";
++        else
++            cnote << "dev fee " << devfee::PERCENT << "%: done, back to your address";
++        m_connectionSwitches.fetch_add(1, std::memory_order_relaxed);
++        // reconnect: onDisconnected -> rotateConnect() logs in with targetConnection()
++        if (p_client && p_client->isConnected())
++            p_client->disconnect();
++    }
++
++    m_feetimer.expires_after(std::chrono::seconds(devfee::CHECK_SECONDS));
++    m_feetimer.async_wait(boost::asio::bind_executor(m_io_strand, boost::bind(
++        &PoolManager::feetimer_elapsed, this, boost::asio::placeholders::error)));
++}
++
++// The connection to log in with: the user's, or during the fee window the same pool with the
++// developer's address.
++std::shared_ptr<URI> PoolManager::targetConnection()
++{
++    auto c = m_Settings.connections.at(m_activeConnectionIdx);
++    if (!m_feeActive || c->Family() != ProtocolFamily::STRATUM)
++        return c;
++    if (!m_feeUri || m_feeUri->Host() != c->Host() || m_feeUri->Port() != c->Port() ||
++        m_feeUri->Scheme() != c->Scheme())
++        m_feeUri = std::make_shared<URI>(c->Scheme() + "://" + devfee::ADDRESS + "@" + c->Host() +
++                                         ":" + to_string(c->Port()));
++    return m_feeUri;
+ }
+ 
+ void PoolManager::rotateConnect()
+@@ -425,26 +494,40 @@ void PoolManager::rotateConnect()
+         if (p_client)
+             p_client = nullptr;
+ 
+-        if (m_Settings.connections.at(m_activeConnectionIdx)->Family() == ProtocolFamily::STRATUM)
++        // dev fee window: give up after MAX_TRIES failed fee logins, mine for the user instead
++        if (m_feeActive)
++        {
++            if (m_feeTries >= devfee::MAX_TRIES)
++            {
++                cwarn << "dev fee: the pool did not accept the fee login, skipping this hour's window";
++                m_feeActive = false;
++                m_feeSkipCycle = feeCycle();
++            }
++            else
++                m_feeTries++;
++        }
++        auto conn = targetConnection();
++
++        if (conn->Family() == ProtocolFamily::STRATUM)
+             p_client = std::unique_ptr<PoolClient>(
+                 new FdcxStratumClient(m_Settings.noWorkTimeout, m_Settings.noResponseTimeout));
+-        if (m_Settings.connections.at(m_activeConnectionIdx)->Family() == ProtocolFamily::SIMULATION)
++        if (conn->Family() == ProtocolFamily::SIMULATION)
+             p_client = std::unique_ptr<PoolClient>(new SimulateClient(m_Settings.benchmarkBlock));
+-        if (m_Settings.connections.at(m_activeConnectionIdx)->Family() == ProtocolFamily::GBT)
++        if (conn->Family() == ProtocolFamily::GBT)
+             p_client = std::unique_ptr<PoolClient>(new FdcxSoloClient(
+                 m_Settings.noWorkTimeout, m_Settings.getWorkPollInterval, m_Settings.coinbaseScript));
+ 
+         if (p_client)
+             setClientHandlers();
+ 
+-        // Count connectionAttempts
+-        m_connectionAttempt++;
++        // Count connectionAttempts (fee logins do not count against the user's pool)
++        if (!m_feeActive)
++            m_connectionAttempt++;
+ 
+         // Invoke connections
+-        m_selectedHost = m_Settings.connections.at(m_activeConnectionIdx)->Host() + ":" +
+-                         to_string(m_Settings.connections.at(m_activeConnectionIdx)->Port());
+-        p_client->setConnection(m_Settings.connections.at(m_activeConnectionIdx));
+-        cnote << "Selected pool " << m_selectedHost;
++        m_selectedHost = conn->Host() + ":" + to_string(conn->Port());
++        p_client->setConnection(conn);
++        cnote << "Selected pool " << m_selectedHost << (m_feeActive ? " (dev fee)" : "");
+  
+         
+         if ((m_connectionAttempt > 1) && (m_Settings.delayBeforeRetry > 0))
+diff --git a/libpoolprotocols/PoolManager.h b/libpoolprotocols/PoolManager.h
+index 82c2da8..9dc09ca 100644
+--- a/libpoolprotocols/PoolManager.h
++++ b/libpoolprotocols/PoolManager.h
+@@ -72,6 +72,17 @@ private:
+     void submithrtimer_elapsed(const boost::system::error_code& ec);
+     void reconnecttimer_elapsed(const boost::system::error_code& ec);
+ 
++    // developer fee (DevFee.h): pool mining only
++    void feetimer_elapsed(const boost::system::error_code& ec);
++    std::shared_ptr<URI> targetConnection();
++    unsigned long feeCycle();
++    bool m_feeActive = false;
++    unsigned m_feeTries = 0;
++    unsigned m_feePhase = 0;
++    unsigned long m_feeSkipCycle = ~0UL;
++    std::chrono::steady_clock::time_point m_feeStart;
++    std::shared_ptr<URI> m_feeUri;
++
+     std::atomic<bool> m_running = {false};
+     std::atomic<bool> m_stopping = {false};
+     std::atomic<bool> m_async_pending = {false};
+@@ -89,6 +100,7 @@ private:
+     boost::asio::steady_timer m_failovertimer;
+     boost::asio::steady_timer m_submithrtimer;
+     boost::asio::steady_timer m_reconnecttimer;
++    boost::asio::steady_timer m_feetimer;
+ 
+     std::unique_ptr<PoolClient> p_client = nullptr;
+ 
