@@ -8,7 +8,7 @@ Built from the coins' own source code with faster kernels. Every package states 
 | Genoryn Krypton (GNR) | genorynkh8 | 1.0.54.6 | Hive OS / Linux | NVIDIA RTX 20xx+ | 5 % | [genorynkh8-1.0.54.6.tar.gz](https://github.com/minertes/miners/releases/download/v1.0.54.6/genorynkh8-1.0.54.6.tar.gz) |
 | Genoryn Krypton (GNR) | genorynkh8 | 1.0.54.6 | Windows 10/11 | NVIDIA RTX 20xx+ | 5 % | [genorynkh8-1.0.54.6-windows.zip](https://github.com/minertes/miners/releases/download/v1.0.54.6/genorynkh8-1.0.54.6-windows.zip) |
 | QUBIQOIN (QBQ) | qubiqoinkh8 | 1.0.1.1 | Hive OS / Linux | NVIDIA RTX 20xx+ | 5 % | [qubiqoinkh8-1.0.1.1.tar.gz](https://github.com/minertes/miners/releases/download/qbq-v1.0.1.1/qubiqoinkh8-1.0.1.1.tar.gz) |
-| FDCX (FearDC) | fdcxminer | 0.20.0.1 | Hive OS / Linux | NVIDIA / AMD, 6 GB+ | 2 % | [fdcxminer-0.20.0.1.tar.gz](https://github.com/minertes/miners/releases/download/fdcx-v0.20.0.1/fdcxminer-0.20.0.1.tar.gz) |
+| FDCX (FearDC) | fdcxminer | 0.20.2.1 | Hive OS / Linux | NVIDIA / AMD, 6 GB+ | 1 % | [fdcxminer-0.20.2.1.tar.gz](https://github.com/minertes/miners/releases/download/fdcx-v0.20.2.1/fdcxminer-0.20.2.1.tar.gz) |
 
 ---
 
@@ -153,12 +153,10 @@ Dev fee address: `qbq1qnecuy8lszh9c3jn8dwtj0mg7h5m3qtw53r5zptj4gd0vf8k6xduqrj5lh
 ## fdcxminer — FDCX (FearDC, FDCXHash)
 
 OpenCL GPU miner for [FDCX](https://feardc.net), built from the upstream
-[fdcx-chain/fdcx-miner](https://github.com/fdcx-chain/fdcx-miner) tag `0.20.0` with these patches:
-
-| | Upstream 0.20.0 | fdcxminer 0.20.0.1 |
-|---|---|---|
-| Several GPUs | every GPU scanned **the same nonces** (64-bit offset truncated to 32 bits): only one GPU's work counted | 32-bit nonce space **split between the GPUs** |
-| Two rigs, same address (solo) | identical headers | random extranonce per run |
+[fdcx-chain/fdcx-miner](https://github.com/fdcx-chain/fdcx-miner) 0.20.2 (commit `55ceffd1`)
+for Hive OS: Ubuntu 20.04 / glibc 2.31 (the official Linux build needs glibc 2.38).
+Upstream 0.20.2 includes the multi-GPU nonce fix and keeps reconnecting after a pool restart
+or network loss. The only change here is the dev fee below.
 
 FDCXHash is memory bound (~12 KB of dataset reads per hash), so speed follows memory bandwidth.
 Cards need 6 GB of VRAM or more; the ~4.5 GB dataset is built once at start (about a minute).
@@ -175,7 +173,7 @@ Cards need 6 GB of VRAM or more; the ~4.5 GB dataset is built once at start (abo
 
    | Field | Value |
    |---|---|
-   | Installation URL | `https://github.com/minertes/miners/releases/download/fdcx-v0.20.0.1/fdcxminer-0.20.0.1.tar.gz` |
+   | Installation URL | `https://github.com/minertes/miners/releases/download/fdcx-v0.20.2.1/fdcxminer-0.20.2.1.tar.gz` |
    | Wallet and worker template | `%WAL%.%WORKER_NAME%` |
    | Pool URL | `stratum+tcp://pool.feardc.net:3330` |
    | Extra config arguments | optional, e.g. `--cl-devices 0 1` |
@@ -186,12 +184,13 @@ Cards need 6 GB of VRAM or more; the ~4.5 GB dataset is built once at start (abo
 The package needs only a public address. It refuses to start if the binary does not match
 `fdcxminer.sha256`.
 
-### Dev fee: 2 %, disclosed
+### Dev fee: 1 %, disclosed
 
-In pool mining the miner spends **72 seconds of every hour** logged in to the same pool with the
-developer address, starting at a random point of the hour. Every switch is logged
-(`dev fee 2%: mining for the developer for 72 s`, `dev fee 2%: done, back to your address`).
-Solo mining (`gbt://` to your own node) has no fee.
+On any stratum connection the miner spends **36 seconds of every hour** logged in to the same pool
+with the developer address, starting at a random point of the hour. Every switch is logged
+(`dev fee 1%: mining for the developer for 36 s`, `dev fee 1%: done, back to your address`).
+The fee also applies on a pool's solo port; solo mining with `gbt://` to your own node has no fee.
+For solo on Hive OS use a pool's solo port as the Pool URL, e.g. `stratum+tcp://fdcx.ariabrain.com:3331`.
 
 Dev fee address: `fdcx1qnpgcaxwmaucldyt8typhpy39zqx0nl7u7hh8p3`
 
@@ -199,7 +198,7 @@ Dev fee address: `fdcx1qnpgcaxwmaucldyt8typhpy39zqx0nl7u7hh8p3`
 
 fdcxminer is licensed under the GNU GPL v3 like ethminer and fdcx-miner. The patches and build steps
 are in [`fdcx/source/`](fdcx/source/); applied to the upstream tag they reproduce this binary.
-To build without the fee, skip `02-dev-fee.patch`.
+To build without the fee, skip `dev-fee.patch`.
 
 ---
 
@@ -210,7 +209,7 @@ To build without the fee, skip `02-dev-fee.patch`.
 | `genorynkh8-1.0.54.6.tar.gz` | `38acd7abef47807400cf6bbbf8c351ae4f6f8ced0143992acfec290e93b9092d` |
 | `genorynkh8-1.0.54.6-windows.zip` | `336e6d61efe5351b785043c765be00761e0f44b748c4a7012206934b9da4210e` |
 | `qubiqoinkh8-1.0.1.1.tar.gz` | `aa2a8ee6af29bc1b00debc7bdf3bf7fd1275dd2572befb1db4bc88ec831fc73e` |
-| `fdcxminer-0.20.0.1.tar.gz` | `7cab2d25d58ff8c470da6ad9484ad9135cdace0d6b715267b9398068219cc36c` |
+| `fdcxminer-0.20.2.1.tar.gz` | `e20e6520ca7beb2f620d0700902dfd755a475babba90c9d2384d819c4042a902` |
 
 ```
 sha256sum genorynkh8-1.0.54.6.tar.gz                              # Linux

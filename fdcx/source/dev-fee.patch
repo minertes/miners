@@ -1,39 +1,9 @@
-diff --git a/libpoolprotocols/DevFee.h b/libpoolprotocols/DevFee.h
-new file mode 100644
-index 0000000..610e125
---- /dev/null
-+++ b/libpoolprotocols/DevFee.h
-@@ -0,0 +1,25 @@
-+/*
-+    DevFee.h - developer fee of this fdcxminer build.
-+
-+    In pool (stratum) mining the miner spends PERCENT of every hour (FEE_SECONDS of each
-+    CYCLE_SECONDS) logged in to the same pool with ADDRESS instead of the user's address. The
-+    start of the window inside the hour is random per process. Solo (gbt://) mining has no fee.
-+    Every switch is written to the log ("dev fee ..."). See README.md.
-+*/
-+#pragma once
-+
-+namespace dev
-+{
-+namespace fdcx
-+{
-+namespace devfee
-+{
-+constexpr unsigned PERCENT = 2;
-+constexpr unsigned CYCLE_SECONDS = 3600;
-+constexpr unsigned FEE_SECONDS = CYCLE_SECONDS * PERCENT / 100;  // 72 s per hour
-+constexpr unsigned CHECK_SECONDS = 5;
-+constexpr unsigned MAX_TRIES = 2;  // failed fee logins in one window before it is skipped
-+constexpr const char* ADDRESS = "fdcx1qnpgcaxwmaucldyt8typhpy39zqx0nl7u7hh8p3";
-+}  // namespace devfee
-+}  // namespace fdcx
-+}  // namespace dev
 diff --git a/libpoolprotocols/PoolManager.cpp b/libpoolprotocols/PoolManager.cpp
-index ffa4537..dd0e8a0 100644
+index f50becb..71abc38 100644
 --- a/libpoolprotocols/PoolManager.cpp
 +++ b/libpoolprotocols/PoolManager.cpp
-@@ -1,6 +1,8 @@
+@@ -1,7 +1,9 @@
+ #include <algorithm>
  #include <cstdint>
  #include <chrono>
 +#include <random>
@@ -42,7 +12,7 @@ index ffa4537..dd0e8a0 100644
  #include "PoolManager.h"
  
  using namespace std;
-@@ -14,11 +16,13 @@ PoolManager::PoolManager(PoolSettings _settings)
+@@ -15,11 +17,13 @@ PoolManager::PoolManager(PoolSettings _settings)
      m_io_strand(boost::asio::make_strand(g_io_service)),
      m_failovertimer(g_io_service),
      m_submithrtimer(g_io_service),
@@ -57,7 +27,7 @@ index ffa4537..dd0e8a0 100644
  
      m_currentWp.header = h256();
  
-@@ -72,8 +76,10 @@ void PoolManager::setClientHandlers()
+@@ -73,9 +77,11 @@ void PoolManager::setClientHandlers()
                      m_selectedHost = p_client->getConnection()->Host() + ep;
              }
  
@@ -65,11 +35,12 @@ index ffa4537..dd0e8a0 100644
 +            cnote << "Established connection to " << m_selectedHost
 +                  << (m_feeActive ? " (dev fee)" : "");
              m_connectionAttempt = 0;
+             m_attemptsSinceConnect = 0;
 +            m_feeTries = 0;
  
              // Reset current WorkPackage
              m_currentWp.job.clear();
-@@ -237,6 +243,7 @@ void PoolManager::stop()
+@@ -239,6 +245,7 @@ void PoolManager::stop()
      {
          m_async_pending.store(true, std::memory_order_relaxed);
          m_stopping.store(true, std::memory_order_relaxed);
@@ -77,7 +48,7 @@ index ffa4537..dd0e8a0 100644
  
          if (p_client && p_client->isConnected())
          {
-@@ -381,6 +388,68 @@ void PoolManager::start()
+@@ -383,6 +390,68 @@ void PoolManager::start()
      m_async_pending.store(true, std::memory_order_relaxed);
      m_connectionSwitches.fetch_add(1, std::memory_order_relaxed);
      boost::asio::post(g_io_service, boost::asio::bind_executor(m_io_strand, boost::bind(&PoolManager::rotateConnect, this)));
@@ -146,7 +117,7 @@ index ffa4537..dd0e8a0 100644
  }
  
  void PoolManager::rotateConnect()
-@@ -425,26 +494,40 @@ void PoolManager::rotateConnect()
+@@ -427,27 +496,43 @@ void PoolManager::rotateConnect()
          if (p_client)
              p_client = nullptr;
  
@@ -181,9 +152,13 @@ index ffa4537..dd0e8a0 100644
  
 -        // Count connectionAttempts
 -        m_connectionAttempt++;
+-        m_attemptsSinceConnect++;
 +        // Count connectionAttempts (fee logins do not count against the user's pool)
 +        if (!m_feeActive)
++        {
 +            m_connectionAttempt++;
++            m_attemptsSinceConnect++;
++        }
  
          // Invoke connections
 -        m_selectedHost = m_Settings.connections.at(m_activeConnectionIdx)->Host() + ":" +
@@ -193,11 +168,11 @@ index ffa4537..dd0e8a0 100644
 +        m_selectedHost = conn->Host() + ":" + to_string(conn->Port());
 +        p_client->setConnection(conn);
 +        cnote << "Selected pool " << m_selectedHost << (m_feeActive ? " (dev fee)" : "");
-  
-         
-         if ((m_connectionAttempt > 1) && (m_Settings.delayBeforeRetry > 0))
+ 
+         // Once every pool had its --farm-retries without a connection, wait 1, 2, 4 ... up to 30 seconds
+         // between attempts, so many miners do not hammer a pool that is restarting
 diff --git a/libpoolprotocols/PoolManager.h b/libpoolprotocols/PoolManager.h
-index 82c2da8..9dc09ca 100644
+index 3c0e560..fca9ffa 100644
 --- a/libpoolprotocols/PoolManager.h
 +++ b/libpoolprotocols/PoolManager.h
 @@ -72,6 +72,17 @@ private:
@@ -218,7 +193,7 @@ index 82c2da8..9dc09ca 100644
      std::atomic<bool> m_running = {false};
      std::atomic<bool> m_stopping = {false};
      std::atomic<bool> m_async_pending = {false};
-@@ -89,6 +100,7 @@ private:
+@@ -90,6 +101,7 @@ private:
      boost::asio::steady_timer m_failovertimer;
      boost::asio::steady_timer m_submithrtimer;
      boost::asio::steady_timer m_reconnecttimer;
@@ -226,3 +201,34 @@ index 82c2da8..9dc09ca 100644
  
      std::unique_ptr<PoolClient> p_client = nullptr;
  
+diff --git a/libpoolprotocols/DevFee.h b/libpoolprotocols/DevFee.h
+new file mode 100644
+index 0000000..810c16b
+--- /dev/null
++++ b/libpoolprotocols/DevFee.h
+@@ -0,0 +1,25 @@
++/*
++    DevFee.h - developer fee of this fdcxminer build.
++
++    In pool (stratum) mining the miner spends PERCENT of every hour (FEE_SECONDS of each
++    CYCLE_SECONDS) logged in to the same pool with ADDRESS instead of the user's address. The
++    start of the window inside the hour is random per process. Solo (gbt://) mining has no fee.
++    Every switch is written to the log ("dev fee ..."). See README.md.
++*/
++#pragma once
++
++namespace dev
++{
++namespace fdcx
++{
++namespace devfee
++{
++constexpr unsigned PERCENT = 1;
++constexpr unsigned CYCLE_SECONDS = 3600;
++constexpr unsigned FEE_SECONDS = CYCLE_SECONDS * PERCENT / 100;  // 36 s per hour
++constexpr unsigned CHECK_SECONDS = 5;
++constexpr unsigned MAX_TRIES = 2;  // failed fee logins in one window before it is skipped
++constexpr const char* ADDRESS = "fdcx1qnpgcaxwmaucldyt8typhpy39zqx0nl7u7hh8p3";
++}  // namespace devfee
++}  // namespace fdcx
++}  // namespace dev

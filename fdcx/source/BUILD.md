@@ -9,11 +9,10 @@ apt-get install -y build-essential gcc-10 g++-10 cmake ninja-build pkg-config py
 
 git clone https://github.com/fdcx-chain/fdcx-miner
 cd fdcx-miner
-git checkout 0.20.0            # commit 04c251b5d62065530418b2830878bcbc7a4b8228
-git submodule update --init    # fdcx-hash at 413684a50c87b740e702db44eae513e89ff96769
+git checkout 55ceffd1f4a3f2a88c903eb0e25ea2418972612b   # 0.20.2 with the multi-GPU nonce fix
+git submodule update --init    # fdcx-hash at ab0d3b0191737cbf38b5b7f6ed4e024221e926e7
 
-git apply ../01-nonce-split.patch
-git apply ../02-dev-fee.patch
+git apply ../dev-fee.patch
 
 # dependencies (boost, jsoncpp, OpenCL headers/ICD) from their official archives, sha256-checked
 make -C depends HOST=x86_64-pc-linux-gnu CC=gcc-10 CXX=g++-10 -j"$(nproc)"
@@ -25,6 +24,6 @@ cmake --build build/linux
 # result: build/linux/fdcxminer/fdcxminer  (needs libOpenCL.so.1 from the GPU driver)
 ```
 
-To build without the developer fee, skip `02-dev-fee.patch`.
+To build without the developer fee, skip `dev-fee.patch`.
 
 License: GNU GPL v3, same as upstream ethminer / fdcx-miner.
