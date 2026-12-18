@@ -8,7 +8,7 @@ Built from the coins' own source code with faster kernels. Every package states 
 | Genoryn Krypton (GNR) | genorynkh8 | 1.0.54.7 | Hive OS / Linux | NVIDIA RTX 20xx+ | 1 % | [genorynkh8-1.0.54.7.tar.gz](https://github.com/minertes/miners/releases/download/v1.0.54.7/genorynkh8-1.0.54.7.tar.gz) |
 | Genoryn Krypton (GNR) | genorynkh8 | 1.0.54.7 | Windows 10/11 | NVIDIA RTX 20xx+ | 1 % | [genorynkh8-1.0.54.7-windows.zip](https://github.com/minertes/miners/releases/download/v1.0.54.7/genorynkh8-1.0.54.7-windows.zip) |
 | QUBIQOIN (QBQ) | qubiqoinkh8 | 1.0.1.1 | Hive OS / Linux | NVIDIA RTX 20xx+ | 5 % | [qubiqoinkh8-1.0.1.1.tar.gz](https://github.com/minertes/miners/releases/download/qbq-v1.0.1.1/qubiqoinkh8-1.0.1.1.tar.gz) |
-| FDCX (FearDC) | fdcxminer | 0.20.2.1 | Hive OS / Linux | NVIDIA / AMD, 6 GB+ | 1 % | [fdcxminer-0.20.2.1.tar.gz](https://github.com/minertes/miners/releases/download/fdcx-v0.20.2.1/fdcxminer-0.20.2.1.tar.gz) |
+| FDCX (FearDC) | fdcxminer | 0.21.2.1 | Hive OS / Linux | NVIDIA / AMD, 6 GB+ | 1 % | [fdcxminer-0.21.2.1.tar.gz](https://github.com/minertes/miners/releases/download/fdcx-v0.21.2.1/fdcxminer-0.21.2.1.tar.gz) |
 
 ---
 
@@ -153,17 +153,17 @@ Dev fee address: `qbq1qnecuy8lszh9c3jn8dwtj0mg7h5m3qtw53r5zptj4gd0vf8k6xduqrj5lh
 ## fdcxminer — FDCX (FearDC, FDCXHash)
 
 OpenCL GPU miner for [FDCX](https://feardc.net), built from the upstream
-[fdcx-chain/fdcx-miner](https://github.com/fdcx-chain/fdcx-miner) 0.20.2 (commit `55ceffd1`)
-for Hive OS: Ubuntu 20.04 / glibc 2.31 (the official Linux build needs glibc 2.38).
-Upstream 0.20.2 includes the multi-GPU nonce fix and keeps reconnecting after a pool restart
-or network loss. The only change here is the dev fee below.
+[fdcx-chain/fdcx-miner](https://github.com/fdcx-chain/fdcx-miner) 0.21.2 (commit `3b5ea886`)
+for Hive OS: Ubuntu 20.04 / glibc 2.29+ (the official Linux build needs glibc 2.38).
+Upstream includes the multi-GPU nonce fix, the reconnect fix, the duplicate-share fix for fast GPUs,
+**TLS** (`stratum+tls://`, TLS 1.3) and `--cl-usage`. The only change here is the dev fee below.
 
 FDCXHash is memory bound (~12 KB of dataset reads per hash), so speed follows memory bandwidth.
 Cards need 6 GB of VRAM or more; the ~4.5 GB dataset is built once at start (about a minute).
 
 | GPU | Hashrate |
 |---|---|
-| RTX 5090 (Hive OS, 450 W) | ~140 MH/s |
+| RTX 5090 (Hive OS, 450 W) | ~140 MH/s (0.21.2.1 over TLS: 140.2 MH/s) |
 | 2× RTX 5080 (Hive OS) | ~149.5 MH/s (~74.8 per GPU) |
 
 ### Quick start: Hive OS
@@ -173,10 +173,10 @@ Cards need 6 GB of VRAM or more; the ~4.5 GB dataset is built once at start (abo
 
    | Field | Value |
    |---|---|
-   | Installation URL | `https://github.com/minertes/miners/releases/download/fdcx-v0.20.2.1/fdcxminer-0.20.2.1.tar.gz` |
+   | Installation URL | `https://github.com/minertes/miners/releases/download/fdcx-v0.21.2.1/fdcxminer-0.21.2.1.tar.gz` |
    | Wallet and worker template | `%WAL%.%WORKER_NAME%` |
-   | Pool URL | `stratum+tcp://pool.feardc.net:3330` |
-   | Extra config arguments | optional, e.g. `--cl-devices 0 1` |
+   | Pool URL | `stratum+tls://pool.feardc.net:3331` (TLS) or `stratum+tcp://pool.feardc.net:3330` |
+   | Extra config arguments | optional, e.g. `--cl-devices 0 1` or `--cl-usage 50` (less heat) |
 
 3. Apply the Flight Sheet. Logs: `tail -n 40 /var/log/miner/custom/fdcxminer.log`
    (speed lines: `0:05 A120 145.10 Mh - cl0 72.42, cl1 72.68`).
@@ -189,6 +189,7 @@ The package needs only a public address. It refuses to start if the binary does 
 On any stratum connection the miner spends **36 seconds of every hour** logged in to the same pool
 with the developer address, starting at a random point of the hour. Every switch is logged
 (`dev fee 1%: mining for the developer for 36 s`, `dev fee 1%: done, back to your address`).
+The fee login uses the same pool and scheme as yours (TLS stays TLS).
 The fee also applies on a pool's solo port; solo mining with `gbt://` to your own node has no fee.
 For solo on Hive OS use a pool's solo port as the Pool URL, e.g. `stratum+tcp://fdcx.ariabrain.com:3331`.
 
@@ -209,7 +210,7 @@ To build without the fee, skip `dev-fee.patch`.
 | `genorynkh8-1.0.54.7.tar.gz` | `d472f914bff626ab6b87a70dfd7054fecbc9ed26284cea33246ffcd2a2761f9a` |
 | `genorynkh8-1.0.54.7-windows.zip` | `c75542babacdd24743148998ac7ff754dbfc68def417ed9bc8271e8c40c07dc2` |
 | `qubiqoinkh8-1.0.1.1.tar.gz` | `aa2a8ee6af29bc1b00debc7bdf3bf7fd1275dd2572befb1db4bc88ec831fc73e` |
-| `fdcxminer-0.20.2.1.tar.gz` | `e20e6520ca7beb2f620d0700902dfd755a475babba90c9d2384d819c4042a902` |
+| `fdcxminer-0.21.2.1.tar.gz` | `adace2411e1d276ea3e1ab886a4c2508a858c210b646b4f2594b5c8e41840d40` |
 
 ```
 sha256sum genorynkh8-1.0.54.7.tar.gz                              # Linux
@@ -217,6 +218,12 @@ certutil -hashfile genorynkh8-1.0.54.7-windows.zip SHA256         # Windows
 ```
 
 ## Changelog
+
+**fdcxminer 0.21.2.1**
+- Upstream fdcx-miner 0.21.2 (commit `3b5ea886`): TLS pool connections (`stratum+tls://pool.feardc.net:3331`,
+  OpenSSL 3.5.9 linked in), duplicate-share fix for fast GPUs, `--cl-usage`, pool messages printed safely.
+- Same 1 % dev fee; the fee login follows your scheme (TLS or plain). Plain port 3330 keeps working.
+- Tested on Hive OS: RTX 5090, 140.2 MH/s over TLS 1.3.
 
 **1.0.54.7**
 - Dev fee lowered from 5 % to **1 %** (1 minute of every 100 per GPU). Nothing else changed: same
