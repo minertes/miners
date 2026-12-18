@@ -1,5 +1,5 @@
 diff --git a/libpoolprotocols/PoolManager.cpp b/libpoolprotocols/PoolManager.cpp
-index f50becb..71abc38 100644
+index 35c507b..718230e 100644
 --- a/libpoolprotocols/PoolManager.cpp
 +++ b/libpoolprotocols/PoolManager.cpp
 @@ -1,7 +1,9 @@
@@ -27,7 +27,7 @@ index f50becb..71abc38 100644
  
      m_currentWp.header = h256();
  
-@@ -73,9 +77,11 @@ void PoolManager::setClientHandlers()
+@@ -81,9 +85,11 @@ void PoolManager::setClientHandlers()
                      m_selectedHost = p_client->getConnection()->Host() + ep;
              }
  
@@ -40,7 +40,7 @@ index f50becb..71abc38 100644
  
              // Reset current WorkPackage
              m_currentWp.job.clear();
-@@ -239,6 +245,7 @@ void PoolManager::stop()
+@@ -247,6 +253,7 @@ void PoolManager::stop()
      {
          m_async_pending.store(true, std::memory_order_relaxed);
          m_stopping.store(true, std::memory_order_relaxed);
@@ -48,7 +48,7 @@ index f50becb..71abc38 100644
  
          if (p_client && p_client->isConnected())
          {
-@@ -383,6 +390,68 @@ void PoolManager::start()
+@@ -391,6 +398,68 @@ void PoolManager::start()
      m_async_pending.store(true, std::memory_order_relaxed);
      m_connectionSwitches.fetch_add(1, std::memory_order_relaxed);
      boost::asio::post(g_io_service, boost::asio::bind_executor(m_io_strand, boost::bind(&PoolManager::rotateConnect, this)));
@@ -117,7 +117,7 @@ index f50becb..71abc38 100644
  }
  
  void PoolManager::rotateConnect()
-@@ -427,27 +496,43 @@ void PoolManager::rotateConnect()
+@@ -435,28 +504,44 @@ void PoolManager::rotateConnect()
          if (p_client)
              p_client = nullptr;
  
@@ -138,7 +138,8 @@ index f50becb..71abc38 100644
 +
 +        if (conn->Family() == ProtocolFamily::STRATUM)
              p_client = std::unique_ptr<PoolClient>(
-                 new FdcxStratumClient(m_Settings.noWorkTimeout, m_Settings.noResponseTimeout));
+                 new FdcxStratumClient(m_Settings.noWorkTimeout, m_Settings.noResponseTimeout,
+                     m_Settings.tlsNoVerify));
 -        if (m_Settings.connections.at(m_activeConnectionIdx)->Family() == ProtocolFamily::SIMULATION)
 +        if (conn->Family() == ProtocolFamily::SIMULATION)
              p_client = std::unique_ptr<PoolClient>(new SimulateClient(m_Settings.benchmarkBlock));
@@ -172,10 +173,10 @@ index f50becb..71abc38 100644
          // Once every pool had its --farm-retries without a connection, wait 1, 2, 4 ... up to 30 seconds
          // between attempts, so many miners do not hammer a pool that is restarting
 diff --git a/libpoolprotocols/PoolManager.h b/libpoolprotocols/PoolManager.h
-index 3c0e560..fca9ffa 100644
+index dd3167c..cffa8b5 100644
 --- a/libpoolprotocols/PoolManager.h
 +++ b/libpoolprotocols/PoolManager.h
-@@ -72,6 +72,17 @@ private:
+@@ -73,6 +73,17 @@ private:
      void submithrtimer_elapsed(const boost::system::error_code& ec);
      void reconnecttimer_elapsed(const boost::system::error_code& ec);
  
@@ -193,7 +194,7 @@ index 3c0e560..fca9ffa 100644
      std::atomic<bool> m_running = {false};
      std::atomic<bool> m_stopping = {false};
      std::atomic<bool> m_async_pending = {false};
-@@ -90,6 +101,7 @@ private:
+@@ -91,6 +102,7 @@ private:
      boost::asio::steady_timer m_failovertimer;
      boost::asio::steady_timer m_submithrtimer;
      boost::asio::steady_timer m_reconnecttimer;

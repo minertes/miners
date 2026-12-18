@@ -1,6 +1,6 @@
 # Building fdcxminer for HiveOS
 
-Reproduces the `fdcxminer` binary of the HiveOS package (Linux x86_64, glibc 2.31).
+Reproduces the `fdcxminer` binary of the HiveOS package (Linux x86_64, glibc 2.29 or newer).
 
 Build host: Ubuntu 20.04 (focal), x86_64.
 
@@ -9,12 +9,12 @@ apt-get install -y build-essential gcc-10 g++-10 cmake ninja-build pkg-config py
 
 git clone https://github.com/fdcx-chain/fdcx-miner
 cd fdcx-miner
-git checkout 55ceffd1f4a3f2a88c903eb0e25ea2418972612b   # 0.20.2 with the multi-GPU nonce fix
+git checkout 3b5ea886f1d0b6767ae6de3fc7a03028dd992764   # 0.21.2: 0.21.1 + TLS + pool message safety
 git submodule update --init    # fdcx-hash at ab0d3b0191737cbf38b5b7f6ed4e024221e926e7
 
 git apply ../dev-fee.patch
 
-# dependencies (boost, jsoncpp, OpenCL headers/ICD) from their official archives, sha256-checked
+# dependencies (boost, jsoncpp, OpenSSL 3.5.9, OpenCL headers/ICD) from their official archives, sha256-checked
 make -C depends HOST=x86_64-pc-linux-gnu CC=gcc-10 CXX=g++-10 -j"$(nproc)"
 
 cmake -S . -B build/linux -G Ninja -DCMAKE_BUILD_TYPE=Release -DAPICORE=OFF \
