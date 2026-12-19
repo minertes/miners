@@ -7,7 +7,7 @@ Built from the coins' own source code with faster kernels. Every package states 
 |---|---|---|---|---|---|---|
 | Genoryn Krypton (GNR) | genorynkh8 | 1.0.54.7 | Hive OS / Linux | NVIDIA RTX 20xx+ | 1 % | [genorynkh8-1.0.54.7.tar.gz](https://github.com/minertes/miners/releases/download/v1.0.54.7/genorynkh8-1.0.54.7.tar.gz) |
 | Genoryn Krypton (GNR) | genorynkh8 | 1.0.54.7 | Windows 10/11 | NVIDIA RTX 20xx+ | 1 % | [genorynkh8-1.0.54.7-windows.zip](https://github.com/minertes/miners/releases/download/v1.0.54.7/genorynkh8-1.0.54.7-windows.zip) |
-| QUBIQOIN (QBQ) | qubiqoinkh8 | 1.0.1.1 | Hive OS / Linux | NVIDIA RTX 20xx+ | 5 % | [qubiqoinkh8-1.0.1.1.tar.gz](https://github.com/minertes/miners/releases/download/qbq-v1.0.1.1/qubiqoinkh8-1.0.1.1.tar.gz) |
+| QUBIQOIN (QBQ) | qubiqoinkh8 | 1.2.10.1 | Hive OS / Linux | NVIDIA RTX 20xx+ | 1 % | [qubiqoinkh8-1.2.10.1.tar.gz](https://github.com/minertes/miners/releases/download/qbq-v1.2.10.1/qubiqoinkh8-1.2.10.1.tar.gz) |
 | FDCX (FearDC) | fdcxminer | 0.21.2.1 | Hive OS / Linux | NVIDIA / AMD, 6 GB+ | 1 % | [fdcxminer-0.21.2.1.tar.gz](https://github.com/minertes/miners/releases/download/fdcx-v0.21.2.1/fdcxminer-0.21.2.1.tar.gz) |
 
 ---
@@ -92,9 +92,9 @@ export CUDA_DEVICE_ORDER=PCI_BUS_ID KRYPTON_MINER_ADDRESS=gnrs1...   # your addr
 
 ## qubiqoinkh8 — QUBIQOIN (QBQ, KryptoHash v1)
 
-Same kh8 kernel and one-process-per-GPU design as genorynkh8, built from the QUBIQOIN v1.0.1 source.
+Same kh8 kernel and one-process-per-GPU design as genorynkh8, built from the QUBIQOIN v1.2.10 source.
 The public QUBIQOIN API is read-only, so the package also carries the QUBIQOIN node (`qubiqoind`,
-mainnet, automatic updates off). It starts on the rig, syncs in seconds to minutes, and the miners
+mainnet, automatic updates off). It starts on the rig, downloads the chain once, and the miners
 use it. It checks the mainnet genesis block and refuses any other chain.
 
 | GPU | Hashrate |
@@ -109,7 +109,7 @@ use it. It checks the mainnet genesis block and refuses any other chain.
 
    | Field | Value |
    |---|---|
-   | Installation URL | `https://github.com/minertes/miners/releases/download/qbq-v1.0.1.1/qubiqoinkh8-1.0.1.1.tar.gz` |
+   | Installation URL | `https://github.com/minertes/miners/releases/download/qbq-v1.2.10.1/qubiqoinkh8-1.2.10.1.tar.gz` |
    | Wallet and worker template | `%WAL%` |
    | Pool URL | **`local`** (the node bundled in the package). Hive OS does not save the field empty. |
    | Hash algorithm | `kryptohash` (display only) |
@@ -121,8 +121,8 @@ use it. It checks the mainnet genesis block and refuses any other chain.
 
 **First start: the node syncs before mining.** On a new rig the bundled node first downloads the chain.
 Until it has the whole chain the GPUs stay idle and Hive OS shows no hashrate. This is normal and
-happens once per rig (the chain stays in `/var/lib/qubiqoinkh8`). It takes from a few seconds to
-several minutes, longer as the chain grows. Watch it with:
+happens once per rig (the chain stays in `/var/lib/qubiqoinkh8`). At about 20,000
+blocks expect **up to an hour**, longer as the chain grows. Watch it with:
 
 ```
 tail -n 15 /var/log/miner/custom/qubiqoinkh8.log
@@ -138,15 +138,12 @@ tail -n 15 /var/log/miner/custom/qubiqoinkh8.log
 If the log file does not exist, the package is not installed: check that **Installation URL** has the
 package link and **Pool URL** is `local` (`grep CUSTOM_ /hive-config/wallet.conf` shows what the rig received).
 
-### Dev fee: 5 %, disclosed
+### Dev fee: 1 %, disclosed
 
-Each GPU process mines **3 minutes of every 60** for the developer (random start in the hour).
+Each GPU process mines **1 minute of every 100** for the developer (random start). The miner prints
+`dev fee 1%` at start and a line each time it switches; both are in the Hive OS log.
 
 Dev fee address: `qbq1qnecuy8lszh9c3jn8dwtj0mg7h5m3qtw53r5zptj4gd0vf8k6xduqrj5lhq`
-
-> **Known issue in 1.0.1.1:** on Hive OS the miner runs in JSON mode, and the `dev fee` messages are
-> not written to the log. The fee works exactly as described above. The log messages will be fixed in
-> the next version.
 
 ---
 
@@ -209,7 +206,7 @@ To build without the fee, skip `dev-fee.patch`.
 |---|---|
 | `genorynkh8-1.0.54.7.tar.gz` | `d472f914bff626ab6b87a70dfd7054fecbc9ed26284cea33246ffcd2a2761f9a` |
 | `genorynkh8-1.0.54.7-windows.zip` | `c75542babacdd24743148998ac7ff754dbfc68def417ed9bc8271e8c40c07dc2` |
-| `qubiqoinkh8-1.0.1.1.tar.gz` | `aa2a8ee6af29bc1b00debc7bdf3bf7fd1275dd2572befb1db4bc88ec831fc73e` |
+| `qubiqoinkh8-1.2.10.1.tar.gz` | `0f7346108ebac3f01e2fba9483e8b38747ae7f6f3f11af3cc568df7907bae00a` |
 | `fdcxminer-0.21.2.1.tar.gz` | `adace2411e1d276ea3e1ab886a4c2508a858c210b646b4f2594b5c8e41840d40` |
 
 ```
@@ -218,6 +215,15 @@ certutil -hashfile genorynkh8-1.0.54.7-windows.zip SHA256         # Windows
 ```
 
 ## Changelog
+
+**qubiqoinkh8 1.2.10.1**
+- Dev fee lowered from 5 % to **1 %** (1 minute of every 100 per GPU).
+- Node and miner updated to QUBIQOIN 1.2.10. The consensus rules are unchanged; the node now also
+  relays and mines payments that use the new low fees.
+- The dev fee messages are now written to the Hive OS log.
+- The launcher keeps waiting for a long first chain download as long as new blocks arrive.
+- Same kh8 kernel as 1.0.1.1. The 1.0.1.1 release stays available, so existing rigs keep working;
+  point the Installation URL at 1.2.10.1 to get the lower fee.
 
 **fdcxminer 0.21.2.1**
 - Upstream fdcx-miner 0.21.2 (commit `3b5ea886`): TLS pool connections (`stratum+tls://pool.feardc.net:3331`,
