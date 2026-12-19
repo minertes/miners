@@ -92,7 +92,7 @@ export CUDA_DEVICE_ORDER=PCI_BUS_ID KRYPTON_MINER_ADDRESS=gnrs1...   # your addr
 
 ## qubiqoinkh8 — QUBIQOIN (QBQ, KryptoHash v1)
 
-> ### ⏱ First start: wait about 2-10 minutes
+> ### ⏱ First start: usually 2-5 minutes, up to 10 on a slow CPU
 > **The GPUs stay idle and Hive OS shows no hashrate until the node has downloaded the chain.**
 > **This is normal. Do not restart the rig.** It happens once per rig; later starts take seconds.
 >
