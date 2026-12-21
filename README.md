@@ -9,6 +9,7 @@ Built from the coins' own source code with faster kernels. Every package states 
 | Genoryn Krypton (GNR) | genorynkh8 | 1.0.54.7 | Windows 10/11 | NVIDIA RTX 20xx+ | 1 % | [genorynkh8-1.0.54.7-windows.zip](https://github.com/minertes/miners/releases/download/v1.0.54.7/genorynkh8-1.0.54.7-windows.zip) |
 | QUBIQOIN (QBQ) | qubiqoinkh8 | 1.2.10.2 | Hive OS / Linux | NVIDIA RTX 20xx+ | 1 % | [qubiqoinkh8-1.2.10.2.tar.gz](https://github.com/minertes/miners/releases/download/qbq-v1.2.10.2/qubiqoinkh8-1.2.10.2.tar.gz) |
 | FDCX (FearDC) | fdcxminer | 0.21.2.1 | Hive OS / Linux | NVIDIA / AMD, 6 GB+ | 1 % | [fdcxminer-0.21.2.1.tar.gz](https://github.com/minertes/miners/releases/download/fdcx-v0.21.2.1/fdcxminer-0.21.2.1.tar.gz) |
+| PowMachina (POWM) | powmachina | 1.0.2.4 | Hive OS | NVIDIA RTX 20xx+, CPU | 0.25 % | [powmachina-1.0.2.4.tar.gz](https://github.com/minertes/miners/releases/download/powm-v1.0.2.4/powmachina-1.0.2.4.tar.gz) |
 
 ---
 
@@ -213,6 +214,58 @@ To build without the fee, skip `dev-fee.patch`.
 
 ---
 
+## powmachina — PowMachina (POWM, MachinaHash-G + MachinaHash-C)
+
+Unofficial Hive OS package of the [PowMachina](https://github.com/powmachina/powmachina) miner 1.0.2
+(commit `d228f6a4`), built from source on Ubuntu 20.04 (glibc 2.31). It mines both lanes at once:
+**lane G on NVIDIA GPUs** and **lane C on the CPU** (RandomX v2). The only change to the miner is the
+dev fee below; the speed is that of the official miner.
+
+- **0.25 % dev fee, no pool fee** on the official PowMachina servers.
+- **Backup pool:** if the server is lost for about a minute, the miner moves to the other official one.
+- **Older drivers work:** NVIDIA driver 525 or newer (RTX 50 series: 570 or newer).
+- **Every card is checked** against the reference code before it mines
+  (`DAG built and verified against the reference`).
+
+| GPU (stock clocks) | Hashrate |
+|---|---|
+| RTX 5080 (Hive OS, 257 W) | ~929 kH/s |
+| RTX 3070 (Hive OS, 170 W) | ~402 kH/s |
+
+NVIDIA RTX 20 series or newer, 4 GB of VRAM or more. The CPU lane needs about 2.5 GB of free RAM.
+AMD GPUs are not supported.
+
+### Quick start: Hive OS
+
+1. **Wallet** → Add wallet: coin `POWM` (type it if Hive OS does not list it), address = your
+   PowMachina address `powm1q...`.
+2. **Flight Sheet**: coin `POWM`, that wallet, pool *Configure in miner*, miner **Custom** → Setup Miner Config:
+
+   | Field | Value |
+   |---|---|
+   | Installation URL | `https://github.com/minertes/miners/releases/download/powm-v1.0.2.4/powmachina-1.0.2.4.tar.gz` |
+   | Hash algorithm | leave as it is |
+   | Wallet and worker template | `%WAL%.%WORKER_NAME%` |
+   | Pool URL | `stratum+tcp://stratum-2.powmachina.com:7699` |
+   | Extra config arguments | optional: `--cpu=false` (GPUs only), `--threads 8` (CPU threads) |
+
+   For another pool put its address in **Pool URL**; several addresses separated by spaces are backups.
+3. Apply the Flight Sheet. Log: `tail -n 40 /var/log/miner/custom/powmachina.log`
+
+With GPUs mining, Hive OS shows the GPU speeds only; the CPU speed is in the `speed` lines of the log.
+
+### Dev fee: 0.25 %, disclosed
+
+The miner spends **15 seconds of every 100 minutes** logged in to the same pool with the developer
+address, starting at a random point of the cycle. It is printed at start (`miner fee 0.25%`) and at every
+switch (`miner fee: mining for the package author for 15s`, `miner fee: done, back to your address`).
+This is separate from the 5 % dev fee of the PowMachina chain itself, which is part of the consensus
+rules and the same in every miner.
+
+Dev fee address: `powm1q3f0gw66n9mlp9m6cvl0f65j6gmeu5ctwvxvgh0xxrxdkukdajezqjlvnct`
+
+---
+
 ## Verify your download
 
 | File | SHA-256 |
@@ -221,6 +274,7 @@ To build without the fee, skip `dev-fee.patch`.
 | `genorynkh8-1.0.54.7-windows.zip` | `c75542babacdd24743148998ac7ff754dbfc68def417ed9bc8271e8c40c07dc2` |
 | `qubiqoinkh8-1.2.10.2.tar.gz` | `b5f36ec769eb3da6b0cad65212f7e1302525a344197dd99cb2120cb7b604eb92` |
 | `fdcxminer-0.21.2.1.tar.gz` | `adace2411e1d276ea3e1ab886a4c2508a858c210b646b4f2594b5c8e41840d40` |
+| `powmachina-1.0.2.4.tar.gz` | `1a9c4204ba77458ae92877d46744a38c373d76f4f007654983414df974c5c7b6` |
 
 ```
 sha256sum genorynkh8-1.0.54.7.tar.gz                              # Linux
@@ -228,6 +282,10 @@ certutil -hashfile genorynkh8-1.0.54.7-windows.zip SHA256         # Windows
 ```
 
 ## Changelog
+
+**powmachina 1.0.2.4**
+- First public release: PowMachina miner 1.0.2 (commit `d228f6a4`) for Hive OS, GPU and CPU lanes, backup pool,
+  0.25 % dev fee.
 
 **qubiqoinkh8 1.2.10.2**
 - Much faster first start on rigs with a slow disk: the chain is downloaded in memory, then copied to the
@@ -265,6 +323,9 @@ certutil -hashfile genorynkh8-1.0.54.7-windows.zip SHA256         # Windows
 - Windows build: extract check, full addresses accepted, one window per GPU.
 
 ## License
+
+PowMachina is licensed under the BSD 3-Clause license; the license files (PowMachina and RandomX) ship in
+the package.
 
 fdcxminer (FDCX) is licensed under the GNU GPL v3; the license file ships in the package and the
 source patches are in `fdcx/source/`.
