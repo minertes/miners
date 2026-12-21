@@ -11,6 +11,8 @@ Built from the coins' own source code. Every package states its dev fee, and nee
 | Genoryn Krypton (GNR) | [**genorynkh8**](genoryn/README.md) | NVIDIA RTX 20xx+ | Hive OS, Linux | 1 % | [1.0.54.7](https://github.com/minertes/miners/releases/download/v1.0.54.7/genorynkh8-1.0.54.7.tar.gz) |
 | Genoryn Krypton (GNR) | [**genorynkh8**](genoryn/README.md#quick-start-windows) | NVIDIA RTX 20xx+ | Windows 10/11 | 1 % | [1.0.54.7](https://github.com/minertes/miners/releases/download/v1.0.54.7/genorynkh8-1.0.54.7-windows.zip) |
 
+**AMD testers wanted for POWM:** there is an untested [build for Radeon RX 5000 to 9000](powmachina/README.md#amd-cards-test-build-testers-wanted).
+
 Each guide has the flight sheet, measured hashrates, the dev fee and its address, SHA-256 checksums and the changelog.
 
 ## Hive OS in three steps

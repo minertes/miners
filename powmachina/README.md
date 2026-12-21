@@ -24,7 +24,7 @@ dev fee below; the speed is that of the official miner.
 | RTX 3070 (Hive OS, 170 W) | ~402 kH/s |
 
 NVIDIA RTX 20 series or newer, 4 GB of VRAM or more. The CPU lane needs about 2.5 GB of free RAM.
-AMD GPUs are not supported.
+For AMD cards there is a separate [test build](#amd-cards-test-build-testers-wanted).
 
 ## Quick start: Hive OS
 
@@ -44,6 +44,32 @@ AMD GPUs are not supported.
 3. Apply the Flight Sheet. Log: `tail -n 40 /var/log/miner/custom/powmachina.log`
 
 With GPUs mining, Hive OS shows the GPU speeds only; the CPU speed is in the `speed` lines of the log.
+
+## AMD cards: test build, testers wanted
+
+**This build has never run on a real AMD card.** It is meant for Radeon RX 5000, 6000, 7000 and 9000;
+RX 400/500 and Vega are not supported. The main open question is whether it works with the Hive OS driver.
+
+The flight sheet is the same as above, except for two fields:
+
+| Field | Value |
+|---|---|
+| Installation URL | `https://github.com/minertes/miners/releases/download/powm-amd-v1.0.3.1-test/powmachina-amd-1.0.3.1.tar.gz` |
+| Extra config arguments | `--cpu=false` |
+
+The download is 150 MB (the AMD HIP runtime is included). Dev fee: **0.25 %**, the same as above.
+SHA-256: `edd2706cae79920c9ef1dea45eaea5e902a72f233618bfe07da57bf7bfbc9299`
+
+After about 3 minutes, please [open an issue](https://github.com/minertes/miners/issues) with your card, the Hive OS
+version and the output of:
+
+```
+tail -n 60 /var/log/miner/custom/powmachina-amd.log
+```
+
+It works if the log shows `DAG built and verified against the reference`, a GPU speed and accepted shares.
+The log contains your public mining address; remove it if you prefer.
+Details and source: [release page](https://github.com/minertes/miners/releases/tag/powm-amd-v1.0.3.1-test).
 
 ## Dev fee: 0.25 %, disclosed
 
