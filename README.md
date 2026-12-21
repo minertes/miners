@@ -7,11 +7,12 @@ Built from the coins' own source code. Every package states its dev fee, and nee
 |---|---|---|---|---|---|
 | QUBIQOIN (QBQ) | [**qubiqoinkh8**](qubiqoin/README.md) | NVIDIA RTX 20xx+ | Hive OS | 1 % | [1.2.10.2](https://github.com/minertes/miners/releases/download/qbq-v1.2.10.2/qubiqoinkh8-1.2.10.2.tar.gz) |
 | PowMachina (POWM) | [**powmachina**](powmachina/README.md) | NVIDIA RTX 20xx+, CPU | Hive OS | 0.25 % | [1.0.3.1](https://github.com/minertes/miners/releases/download/powm-v1.0.3.1/powmachina-1.0.3.1.tar.gz) |
+| PowMachina (POWM) | [**powmachina-amd**](powmachina/README.md#amd-cards-test-build-testers-wanted) | AMD Radeon RX 5000 to 9000 | Hive OS | 0.25 % | [1.0.3.1 **TEST**](https://github.com/minertes/miners/releases/download/powm-amd-v1.0.3.1-test/powmachina-amd-1.0.3.1.tar.gz) |
 | FearDC (FDCX) | [**fdcxminer**](fdcx/README.md) | NVIDIA / AMD, 6 GB+ | Hive OS | 1 % | [0.21.2.1](https://github.com/minertes/miners/releases/download/fdcx-v0.21.2.1/fdcxminer-0.21.2.1.tar.gz) |
 | Genoryn Krypton (GNR) | [**genorynkh8**](genoryn/README.md) | NVIDIA RTX 20xx+ | Hive OS, Linux | 1 % | [1.0.54.7](https://github.com/minertes/miners/releases/download/v1.0.54.7/genorynkh8-1.0.54.7.tar.gz) |
 | Genoryn Krypton (GNR) | [**genorynkh8**](genoryn/README.md#quick-start-windows) | NVIDIA RTX 20xx+ | Windows 10/11 | 1 % | [1.0.54.7](https://github.com/minertes/miners/releases/download/v1.0.54.7/genorynkh8-1.0.54.7-windows.zip) |
 
-**AMD testers wanted for POWM:** there is an untested [build for Radeon RX 5000 to 9000](powmachina/README.md#amd-cards-test-build-testers-wanted).
+**TEST** = powmachina-amd has never run on a real AMD card. [Testers wanted](powmachina/README.md#amd-cards-test-build-testers-wanted).
 
 Each guide has the flight sheet, measured hashrates, the dev fee and its address, SHA-256 checksums and the changelog.
 
