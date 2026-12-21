@@ -9,7 +9,7 @@ Built from the coins' own source code with faster kernels. Every package states 
 | Genoryn Krypton (GNR) | genorynkh8 | 1.0.54.7 | Windows 10/11 | NVIDIA RTX 20xx+ | 1 % | [genorynkh8-1.0.54.7-windows.zip](https://github.com/minertes/miners/releases/download/v1.0.54.7/genorynkh8-1.0.54.7-windows.zip) |
 | QUBIQOIN (QBQ) | qubiqoinkh8 | 1.2.10.2 | Hive OS / Linux | NVIDIA RTX 20xx+ | 1 % | [qubiqoinkh8-1.2.10.2.tar.gz](https://github.com/minertes/miners/releases/download/qbq-v1.2.10.2/qubiqoinkh8-1.2.10.2.tar.gz) |
 | FDCX (FearDC) | fdcxminer | 0.21.2.1 | Hive OS / Linux | NVIDIA / AMD, 6 GB+ | 1 % | [fdcxminer-0.21.2.1.tar.gz](https://github.com/minertes/miners/releases/download/fdcx-v0.21.2.1/fdcxminer-0.21.2.1.tar.gz) |
-| PowMachina (POWM) | powmachina | 1.0.2.4 | Hive OS | NVIDIA RTX 20xx+, CPU | 0.25 % | [powmachina-1.0.2.4.tar.gz](https://github.com/minertes/miners/releases/download/powm-v1.0.2.4/powmachina-1.0.2.4.tar.gz) |
+| PowMachina (POWM) | powmachina | 1.0.2.5 | Hive OS | NVIDIA RTX 20xx+, CPU | 0.25 % | [powmachina-1.0.2.5.tar.gz](https://github.com/minertes/miners/releases/download/powm-v1.0.2.5/powmachina-1.0.2.5.tar.gz) |
 
 ---
 
@@ -243,7 +243,7 @@ AMD GPUs are not supported.
 
    | Field | Value |
    |---|---|
-   | Installation URL | `https://github.com/minertes/miners/releases/download/powm-v1.0.2.4/powmachina-1.0.2.4.tar.gz` |
+   | Installation URL | `https://github.com/minertes/miners/releases/download/powm-v1.0.2.5/powmachina-1.0.2.5.tar.gz` |
    | Hash algorithm | leave as it is |
    | Wallet and worker template | `%WAL%.%WORKER_NAME%` |
    | Pool URL | `stratum+tcp://stratum-2.powmachina.com:7699` |
@@ -264,6 +264,12 @@ rules and the same in every miner.
 
 Dev fee address: `powm1q3f0gw66n9mlp9m6cvl0f65j6gmeu5ctwvxvgh0xxrxdkukdajezqjlvnct`
 
+### Source
+
+The fee patch, the Hive OS scripts and the build steps are in [`powmachina/source/`](powmachina/source/).
+The build is repeatable: with the listed tools you get the same `powmachina-miner` file, byte for byte.
+To build without the fee, skip the patch.
+
 ---
 
 ## Verify your download
@@ -274,7 +280,7 @@ Dev fee address: `powm1q3f0gw66n9mlp9m6cvl0f65j6gmeu5ctwvxvgh0xxrxdkukdajezqjlvn
 | `genorynkh8-1.0.54.7-windows.zip` | `c75542babacdd24743148998ac7ff754dbfc68def417ed9bc8271e8c40c07dc2` |
 | `qubiqoinkh8-1.2.10.2.tar.gz` | `b5f36ec769eb3da6b0cad65212f7e1302525a344197dd99cb2120cb7b604eb92` |
 | `fdcxminer-0.21.2.1.tar.gz` | `adace2411e1d276ea3e1ab886a4c2508a858c210b646b4f2594b5c8e41840d40` |
-| `powmachina-1.0.2.4.tar.gz` | `1a9c4204ba77458ae92877d46744a38c373d76f4f007654983414df974c5c7b6` |
+| `powmachina-1.0.2.5.tar.gz` | `170f315c465ff003a528fc0bc86a3bc0239452d3923d928a5fab1a29d52098d7` |
 
 ```
 sha256sum genorynkh8-1.0.54.7.tar.gz                              # Linux
@@ -282,6 +288,10 @@ certutil -hashfile genorynkh8-1.0.54.7-windows.zip SHA256         # Windows
 ```
 
 ## Changelog
+
+**powmachina 1.0.2.5**
+- The source of the fee and the build steps are published, and the miner is built from exactly that source.
+  Nothing else changed; rigs on 1.0.2.4 do not need to update.
 
 **powmachina 1.0.2.4**
 - First public release: PowMachina miner 1.0.2 (commit `d228f6a4`) for Hive OS, GPU and CPU lanes, backup pool,

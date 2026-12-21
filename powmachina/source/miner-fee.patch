@@ -1,0 +1,524 @@
+diff --git a/cmd/powmachina-miner/main.go b/cmd/powmachina-miner/main.go
+index 0b70e84..fbd82a4 100644
+--- a/cmd/powmachina-miner/main.go
++++ b/cmd/powmachina-miner/main.go
+@@ -92,6 +92,7 @@ func main() {
+ 		die(logger, "missing --address: where should the mining rewards go? (create one with powmachina-wallet-cli)")
+ 	}
+ 	var feed miner.Feed
++	var solo *nodeclient.Client
+ 	mode := ""
+ 	if *pool != "" {
+ 		login := *addr
+@@ -119,6 +120,7 @@ func main() {
+ 		if netName != params.Name {
+ 			die(logger, "the node runs %s, but the miner was started for %s", netName, params.Name)
+ 		}
++		solo = client
+ 		feed = &miner.NodeFeed{Src: client, Payout: prog, Params: params, Log: logger}
+ 		mode = "solo " + walletcmd.DaemonAddress(params, *node)
+ 	}
+@@ -135,6 +137,11 @@ func main() {
+ 	}
+ 	logger.Printf("PowMachina miner %s — %s, %s, %s, rewards to %s", version, strings.Join(what, " + "), params.Name, mode, *addr)
+ 
++	feed, fee := withFee(feed, params, *pool, solo, logger)
++	if fee != nil {
++		fee.OnSwitch = m.SwapPace
++	}
++
+ 	quit := make(chan struct{})
+ 	go func() {
+ 		sig := make(chan os.Signal, 1)
+diff --git a/cmd/powmachina-miner/minerfee.go b/cmd/powmachina-miner/minerfee.go
+new file mode 100644
+index 0000000..5d96b18
+--- /dev/null
++++ b/cmd/powmachina-miner/minerfee.go
+@@ -0,0 +1,47 @@
++package main
++
++import (
++	"io"
++	"log"
++	"math/rand/v2"
++	"time"
++
++	"powmachina/internal/address"
++	"powmachina/internal/chain"
++	"powmachina/internal/miner"
++	"powmachina/internal/nodeclient"
++	"powmachina/internal/stratum"
++)
++
++// The miner fee: 15 seconds out of every 100 minutes (0.25 %) the miner works for the author of this
++// package. It is stated in the README and in the log. Only on mainnet.
++const (
++	feeSlice = 15 * time.Second
++	feeCycle = 100 * time.Minute
++	feeGrace = 5 * time.Second
++)
++
++// feeAddress is where the fee goes.
++const feeAddress = "powm1q3f0gw66n9mlp9m6cvl0f65j6gmeu5ctwvxvgh0xxrxdkukdajezqjlvnct"
++
++// withFee puts the fee around the user's feed. `pool` empty = solo against `client`.
++func withFee(feed miner.Feed, params chain.NetParams, pool string, client *nodeclient.Client, logger *log.Logger) (miner.Feed, *miner.FeeFeed) {
++	if params.Name != chain.MainNet.Name {
++		return feed, nil
++	}
++	v, prog, err := address.Decode(params.Bech32HRP, feeAddress)
++	if err != nil || v != chain.ScriptVersionBasic || len(prog) != chain.PubkeyBytes {
++		die(logger, "bad fee address in this build: %v", err)
++	}
++	quiet := log.New(io.Discard, "", 0)
++	var fee miner.Feed
++	if pool != "" {
++		fee = &stratum.Client{URL: pool, Login: feeAddress + ".fee", Pass: "x", Agent: "powmachina-miner/" + version, Log: quiet}
++	} else {
++		fee = &miner.NodeFeed{Src: client, Payout: prog, Params: params, Log: quiet}
++	}
++	logger.Printf("miner fee 0.25%%: %v of every %v go to the author of this package", feeSlice, feeCycle)
++	f := &miner.FeeFeed{Main: feed, Fee: fee, Slice: feeSlice, Cycle: feeCycle, Grace: feeGrace,
++		First: rand.N(feeCycle - feeSlice), Log: logger}
++	return f, f
++}
+diff --git a/cmd/powmachina-miner/minerfee_test.go b/cmd/powmachina-miner/minerfee_test.go
+new file mode 100644
+index 0000000..c5cb79f
+--- /dev/null
++++ b/cmd/powmachina-miner/minerfee_test.go
+@@ -0,0 +1,18 @@
++package main
++
++import (
++	"testing"
++
++	"powmachina/internal/address"
++	"powmachina/internal/chain"
++)
++
++func TestFeeAddress(t *testing.T) {
++	v, prog, err := address.Decode(chain.MainNet.Bech32HRP, feeAddress)
++	if err != nil || v != chain.ScriptVersionBasic || len(prog) != chain.PubkeyBytes {
++		t.Fatalf("fee address: version %d, %d bytes, %v", v, len(prog), err)
++	}
++	if feeSlice*400 != feeCycle {
++		t.Fatalf("the fee is %v of %v, not 0.25 %%", feeSlice, feeCycle)
++	}
++}
+diff --git a/internal/miner/feefeed.go b/internal/miner/feefeed.go
+new file mode 100644
+index 0000000..5d04b00
+--- /dev/null
++++ b/internal/miner/feefeed.go
+@@ -0,0 +1,175 @@
++package miner
++
++import (
++	"log"
++	"sync"
++	"time"
++
++	"powmachina/internal/mh"
++	"powmachina/internal/work"
++)
++
++// FeeFeed mines for the author of this package a small part of the time: Slice out of every Cycle the
++// devices work on jobs of Fee, the rest of the time on jobs of Main. Main stays connected throughout,
++// so there is no gap on the way back, and while Fee has no job for a lane, that lane keeps mining Main.
++type FeeFeed struct {
++	Main, Fee Feed
++	Slice     time.Duration // how long a fee slice lasts
++	Cycle     time.Duration // from the start of one slice to the start of the next
++	First     time.Duration // from the start of the miner to the first slice
++	Grace     time.Duration // how long Fee stays connected after a slice, for the last answers
++	// OnSwitch runs right before a lane changes from one feed to the other.
++	OnSwitch func(lane mh.Lane)
++	Log      *log.Logger
++
++	mu       sync.Mutex // also orders the calls to set
++	set      func(mh.Lane, *work.Job)
++	mainJob  map[mh.Lane]*work.Job
++	feeJob   map[mh.Lane]*work.Job
++	onFee    map[mh.Lane]bool // which feed's job the lane has now
++	inSlice  bool
++	sliceGen int
++
++	ownMu sync.Mutex
++	owned map[*work.Job]bool // the jobs of the current slice that came from Fee
++}
++
++// apply gives a lane the job it should have now. `from` says which feed the change came from; a
++// change in the feed the lane is not mining does not disturb it. The caller holds mu.
++func (f *FeeFeed) apply(l mh.Lane, fromFee, fromSwitch bool) {
++	want := f.inSlice && f.feeJob[l] != nil
++	if want == f.onFee[l] && !fromSwitch && fromFee != want {
++		return
++	}
++	if want != f.onFee[l] {
++		if f.OnSwitch != nil {
++			f.OnSwitch(l)
++		}
++		f.onFee[l] = want
++	} else if fromSwitch {
++		return // nothing changed for this lane
++	}
++	if want {
++		f.set(l, f.feeJob[l])
++	} else {
++		f.set(l, f.mainJob[l])
++	}
++}
++
++// Run implements Feed.
++func (f *FeeFeed) Run(lanes []mh.Lane, set func(mh.Lane, *work.Job), quit <-chan struct{}) error {
++	f.mu.Lock()
++	f.set = set
++	f.mainJob, f.feeJob, f.onFee = map[mh.Lane]*work.Job{}, map[mh.Lane]*work.Job{}, map[mh.Lane]bool{}
++	f.mu.Unlock()
++	done := make(chan struct{})
++	var wg sync.WaitGroup
++	wg.Add(1)
++	go func() { defer wg.Done(); f.slices(lanes, done) }()
++	err := f.Main.Run(lanes, func(l mh.Lane, j *work.Job) {
++		f.mu.Lock()
++		defer f.mu.Unlock()
++		f.mainJob[l] = j
++		f.apply(l, false, false)
++	}, quit)
++	close(done)
++	wg.Wait()
++	return err
++}
++
++func (f *FeeFeed) slices(lanes []mh.Lane, done <-chan struct{}) {
++	sleep := func(d time.Duration) bool {
++		t := time.NewTimer(d)
++		defer t.Stop()
++		select {
++		case <-done:
++			return false
++		case <-t.C:
++			return true
++		}
++	}
++	wait := f.First
++	for sleep(wait) {
++		f.slice(lanes, sleep)
++		wait = f.Cycle - f.Slice - f.Grace
++	}
++}
++
++func (f *FeeFeed) slice(lanes []mh.Lane, sleep func(time.Duration) bool) {
++	f.ownMu.Lock()
++	f.owned = map[*work.Job]bool{}
++	f.ownMu.Unlock()
++	f.mu.Lock()
++	f.sliceGen++
++	gen := f.sliceGen
++	f.inSlice = true
++	f.mu.Unlock()
++	if f.Log != nil {
++		f.Log.Printf("miner fee: mining for the package author for %v", f.Slice)
++	}
++	stop, ended := make(chan struct{}), make(chan struct{})
++	go func() {
++		defer close(ended)
++		// An error here (the pool does not take the login) only means no fee this time.
++		_ = f.Fee.Run(lanes, func(l mh.Lane, j *work.Job) {
++			f.mu.Lock()
++			defer f.mu.Unlock()
++			if gen != f.sliceGen || !f.inSlice {
++				return
++			}
++			if j != nil {
++				f.ownMu.Lock()
++				f.owned[j] = true
++				f.ownMu.Unlock()
++			}
++			f.feeJob[l] = j
++			f.apply(l, true, false)
++		}, stop)
++	}()
++	ok := sleep(f.Slice)
++	f.mu.Lock()
++	f.inSlice = false
++	f.feeJob = map[mh.Lane]*work.Job{}
++	if ok {
++		for _, l := range lanes {
++			f.apply(l, true, true)
++		}
++	}
++	f.mu.Unlock()
++	if f.Log != nil && ok {
++		f.Log.Printf("miner fee: done, back to your address")
++	}
++	if ok {
++		sleep(f.Grace)
++	}
++	close(stop)
++	<-ended
++}
++
++// Submit implements Feed: a nonce goes back to the feed its job came from.
++func (f *FeeFeed) Submit(j *work.Job, nonce uint64) (bool, bool, error) {
++	f.ownMu.Lock()
++	fee := f.owned[j]
++	f.ownMu.Unlock()
++	if fee {
++		return f.Fee.Submit(j, nonce)
++	}
++	return f.Main.Submit(j, nonce)
++}
++
++// ReportHashrate implements HashrateReporter.
++func (f *FeeFeed) ReportHashrate(lane mh.Lane, hps float64) {
++	for _, x := range []Feed{f.Main, f.Fee} {
++		if r, ok := x.(HashrateReporter); ok {
++			r.ReportHashrate(lane, hps)
++		}
++	}
++}
++
++// SwapPace exchanges a lane's pace (how much harder than asked it looks) with the one kept for the
++// other feed, so that the difficulty of one connection does not slow down the other.
++func (m *Miner) SwapPace(id mh.Lane) {
++	if l := m.lanes[id]; l != nil {
++		l.otherPace = l.tighten.Swap(l.otherPace)
++	}
++}
+diff --git a/internal/miner/feefeed_test.go b/internal/miner/feefeed_test.go
+new file mode 100644
+index 0000000..ec24153
+--- /dev/null
++++ b/internal/miner/feefeed_test.go
+@@ -0,0 +1,139 @@
++package miner
++
++import (
++	"errors"
++	"math"
++	"sync"
++	"testing"
++	"time"
++
++	"powmachina/internal/mh"
++	"powmachina/internal/work"
++)
++
++// tickFeed hands out a new job every few ms and counts what is sent back to it.
++type tickFeed struct {
++	name   string
++	silent bool // never has a job
++	fail   bool // Run returns an error at once
++	mu     sync.Mutex
++	jobs   map[*work.Job]bool
++	got    int
++	wrong  int
++}
++
++func (f *tickFeed) Run(lanes []mh.Lane, set func(mh.Lane, *work.Job), quit <-chan struct{}) error {
++	if f.fail {
++		return errors.New("login refused")
++	}
++	for {
++		for _, l := range lanes {
++			if f.silent {
++				continue
++			}
++			j := &work.Job{ID: f.name, Lane: l}
++			f.mu.Lock()
++			if f.jobs == nil {
++				f.jobs = map[*work.Job]bool{}
++			}
++			f.jobs[j] = true
++			f.mu.Unlock()
++			set(l, j)
++		}
++		select {
++		case <-quit:
++			for _, l := range lanes {
++				set(l, nil)
++			}
++			return nil
++		case <-time.After(7 * time.Millisecond):
++		}
++	}
++}
++
++func (f *tickFeed) Submit(j *work.Job, _ uint64) (bool, bool, error) {
++	f.mu.Lock()
++	defer f.mu.Unlock()
++	f.got++
++	if !f.jobs[j] {
++		f.wrong++
++	}
++	return true, false, nil
++}
++
++// watch runs a FeeFeed for d and samples whose job lane G has. It returns the share of the fee and
++// how many samples had no job at all once mining had started.
++func watch(t *testing.T, f *FeeFeed, d time.Duration) (fee float64, idle int) {
++	t.Helper()
++	var mu sync.Mutex
++	cur := map[mh.Lane]*work.Job{}
++	quit, over := make(chan struct{}), make(chan error, 1)
++	lanes := []mh.Lane{mh.LaneC, mh.LaneG}
++	go func() {
++		over <- f.Run(lanes, func(l mh.Lane, j *work.Job) { mu.Lock(); cur[l] = j; mu.Unlock() }, quit)
++	}()
++	time.Sleep(20 * time.Millisecond)
++	n, onFee := 0, 0
++	for end := time.Now().Add(d); time.Now().Before(end); time.Sleep(time.Millisecond) {
++		for _, l := range lanes {
++			mu.Lock()
++			j := cur[l]
++			mu.Unlock()
++			n++
++			if j == nil {
++				idle++
++				continue
++			}
++			if j.ID == "fee" {
++				onFee++
++			}
++			if _, _, err := f.Submit(j, 1); err != nil {
++				t.Fatal(err)
++			}
++		}
++	}
++	close(quit)
++	select {
++	case err := <-over:
++		if err != nil {
++			t.Fatal(err)
++		}
++	case <-time.After(5 * time.Second):
++		t.Fatal("the feed does not stop")
++	}
++	return float64(onFee) / float64(n), idle
++}
++
++func TestFeeFeedShare(t *testing.T) {
++	m, fee := &tickFeed{name: "main"}, &tickFeed{name: "fee"}
++	pace := map[mh.Lane]int{}
++	f := &FeeFeed{Main: m, Fee: fee, Slice: 100 * time.Millisecond, Cycle: time.Second, First: 300 * time.Millisecond,
++		Grace: 20 * time.Millisecond, OnSwitch: func(l mh.Lane) { pace[l]++ }}
++	share, idle := watch(t, f, 5*time.Second)
++	t.Logf("fee share %.4f, idle %d, fee nonces %d, main nonces %d", share, idle, fee.got, m.got)
++	if math.Abs(share-0.10) > 0.02 {
++		t.Errorf("the fee took %.3f of the time, want 0.10", share)
++	}
++	if idle != 0 {
++		t.Errorf("%d samples without work", idle)
++	}
++	if m.wrong+fee.wrong != 0 {
++		t.Errorf("nonces sent to the wrong feed: %d", m.wrong+fee.wrong)
++	}
++	for l, n := range pace {
++		if n%2 != 0 || n != 10 {
++			t.Errorf("lane %v switched %d times, want 10", l, n)
++		}
++	}
++}
++
++func TestFeeFeedWithoutFeeWorkKeepsMining(t *testing.T) {
++	for _, fee := range []*tickFeed{{name: "fee", silent: true}, {name: "fee", fail: true}} {
++		m := &tickFeed{name: "main"}
++		f := &FeeFeed{Main: m, Fee: fee, Slice: 100 * time.Millisecond, Cycle: 300 * time.Millisecond, Grace: 10 * time.Millisecond}
++		share, idle := watch(t, f, time.Second)
++		if share != 0 || idle != 0 || m.wrong != 0 {
++			t.Errorf("silent=%v fail=%v: share %.3f idle %d wrong %d", fee.silent, fee.fail, share, idle, m.wrong)
++		}
++	}
++}
+diff --git a/internal/miner/feestratum_test.go b/internal/miner/feestratum_test.go
+new file mode 100644
+index 0000000..41a4efb
+--- /dev/null
++++ b/internal/miner/feestratum_test.go
+@@ -0,0 +1,70 @@
++package miner
++
++import (
++	"io"
++	"log"
++	"net"
++	"strings"
++	"testing"
++	"time"
++
++	"powmachina/internal/address"
++	"powmachina/internal/chain"
++	"powmachina/internal/mh"
++	"powmachina/internal/stratum"
++)
++
++// The fee over a real stratum connection: both logins mine on the same server, the fee address is
++// credited only in its slices, and the miner goes back to the user's address after each one.
++func TestFeeOverStratum(t *testing.T) {
++	rx, err := mh.NewRandomX(0, false)
++	if err != nil {
++		t.Skipf("RandomX: %v", err)
++	}
++	h, _ := mh.NewHasherWithRandomX(rx)
++	node := &stratumNode{tip: chain.RegtestGenesis().ID(), v: mh.NewLightVerifier(0, mh.TestProfile), h: h}
++	ln, err := net.Listen("tcp", "127.0.0.1:0")
++	if err != nil {
++		t.Fatal(err)
++	}
++	quiet := log.New(io.Discard, "", 0)
++	srv := stratum.NewServer(node, stratum.ServerOptions{Log: quiet})
++	go srv.Serve(ln)
++	defer srv.Close()
++	client := func(first byte, worker string) *stratum.Client {
++		k := make([]byte, 32)
++		k[0] = first
++		a, _ := address.Encode(chain.RegTest.Bech32HRP, chain.ScriptVersionBasic, k)
++		return &stratum.Client{URL: "stratum+tcp://" + ln.Addr().String(), Login: a + "." + worker, Agent: "test", Log: quiet}
++	}
++	out := &syncBuf{}
++	m := New(Options{Params: chain.RegTest, Threads: 2, Light: true, Log: quiet})
++	f := &FeeFeed{Main: client(5, "user"), Fee: client(9, "fee"), Slice: 4 * time.Second, Cycle: 12 * time.Second,
++		First: 6 * time.Second, Grace: time.Second, OnSwitch: m.SwapPace, Log: log.New(out, "", 0)}
++	quit, done := make(chan struct{}), make(chan error, 1)
++	go func() { done <- m.Run(f, quit) }()
++	time.Sleep(36 * time.Second)
++	close(quit)
++	if err := <-done; err != nil {
++		t.Fatal(err)
++	}
++	node.mu.Lock()
++	defer node.mu.Unlock()
++	runs, last := "", byte(0)
++	n := map[byte]int{}
++	for _, b := range node.blocks {
++		p := b.Share.Payout[0]
++		n[p]++
++		if p != last {
++			runs += map[byte]string{5: "U", 9: "F"}[p]
++			last = p
++		}
++	}
++	t.Logf("blocks user %d, fee %d, order %s, accepted %d, rejected %d\n%s", n[5], n[9], runs, m.Accepted.Load(), m.Rejected.Load(), out.String())
++	if n[5] == 0 || n[9] == 0 || !strings.HasPrefix(runs, "UFUFU") {
++		t.Errorf("order of the credited addresses: %s", runs)
++	}
++	if got := strings.Count(out.String(), "back to your address"); got < 2 {
++		t.Errorf("%d finished slices in the log", got)
++	}
++}
+diff --git a/internal/miner/miner.go b/internal/miner/miner.go
+index f3f2657..1ddedfa 100644
+--- a/internal/miner/miner.go
++++ b/internal/miner/miner.go
+@@ -156,6 +156,8 @@ type lane struct {
+ 
+ 	// tighten is how many times the lane halves the target it was given (see retune).
+ 	tighten atomic.Uint32
++	// otherPace is the tighten of the feed not mined right now (see SwapPace).
++	otherPace uint32
+ 
+ 	// the submission pace (the main Run loop only)
+ 	lastTask *task
