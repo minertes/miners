@@ -1,7 +1,7 @@
-# Building powmachina 1.0.2.5
+# Building powmachina 1.0.3.1
 
-The package is the official [PowMachina](https://github.com/powmachina/powmachina) miner 1.0.2
-(commit `d228f6a4ebfa627034d954511005ef01adfc823a`) plus one patch.
+The package is the official [PowMachina](https://github.com/powmachina/powmachina) miner 1.0.3
+(commit `f1478729ad99de42eb7afc86255e7ed704ea8d85`) plus one patch.
 
 | File | What it is |
 |---|---|
@@ -22,19 +22,19 @@ nvcc from CUDA 12.9 for the GPU plugin.
 git clone https://github.com/minertes/miners
 git clone https://github.com/powmachina/powmachina
 cd powmachina
-git checkout d228f6a4ebfa627034d954511005ef01adfc823a
+git checkout f1478729ad99de42eb7afc86255e7ed704ea8d85
 git apply ../miners/powmachina/source/miner-fee.patch     # skip this line for a miner without the fee
 go mod verify
-go test -run Fee ./internal/miner ./cmd/powmachina-miner  # about a minute; only with the patch
+go test -run Fee ./internal/miner ./cmd/powmachina-miner  # about a minute, on an otherwise idle machine; only with the patch
 CGO_ENABLED=1 go build -trimpath -buildvcs=false \
-  -ldflags="-s -w -buildid= -X main.version=1.0.2 -extldflags '-static-libstdc++ -static-libgcc -Wl,--build-id=none'" \
+  -ldflags="-s -w -buildid= -X main.version=1.0.3 -extldflags '-static-libstdc++ -static-libgcc -Wl,--build-id=none'" \
   -o powmachina-miner ./cmd/powmachina-miner
 sha256sum powmachina-miner
 ```
 
 With the tools above the result is the file in the package, byte for byte:
 
-`3f7b7ed87458271093da0e79b8d4874f93480ed24b603978419f57f6eb3b7d99`
+`dd7a26cc9a67a446e5426dd332fbcd651afaac37d5d95b0a3ce06731ae985644`
 
 Two builds in different directories with separate caches gave this hash. Another gcc version gives a different file.
 
@@ -61,7 +61,7 @@ cd powmachina
 chmod 755 powmachina-miner h-*.sh
 sha256sum powmachina-miner libpowm-cuda.so > SHA256SUMS
 cd ..
-tar --owner=0 --group=0 --numeric-owner -czf powmachina-1.0.2.5.tar.gz powmachina
+tar --owner=0 --group=0 --numeric-owner -czf powmachina-1.0.3.1.tar.gz powmachina
 ```
 
 The start script refuses to run files that do not match `SHA256SUMS`.

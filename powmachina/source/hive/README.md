@@ -1,7 +1,7 @@
 # PowMachina (POWM) miner for HiveOS
 
-PowMachina miner v1.0.2, built from the upstream source
-(github.com/powmachina/powmachina, commit d228f6a4ebfa627034d954511005ef01adfc823a).
+PowMachina miner v1.0.3, built from the upstream source
+(github.com/powmachina/powmachina, commit f1478729ad99de42eb7afc86255e7ed704ea8d85).
 This is an unofficial package. The source of the change and the build steps:
 https://github.com/minertes/miners/tree/main/powmachina/source
 
