@@ -37,6 +37,8 @@ Speed per watt and RTX 4090 against RTX 5080:
 
 RTX 3070 Ti at 280 W, Hive OS, while mining: PHY-12 16.7 M, FIN-01 11.0 M. The other tables were not measured on it.
 
+RTX 5090: not tested yet.
+
 How it was measured:
 
 - **Stock miner:** built from the public mainnet source `205b3485`, its own benchmark command, on the same RTX 5080.
