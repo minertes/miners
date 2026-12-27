@@ -13,21 +13,38 @@ NVIDIA RTX 20xx or newer, driver 580 or newer recommended. Dev fee 5 % solo, non
 
 ### Speed: stock miner and swnmminer
 
-**Attempts per second.** Stock: the public mainnet source `205b3485` with its own benchmark command, RTX 5080. swnmminer on the RTX 5080
-(250 W limit): while mining on the mainnet. RTX 4090 (350 W limit, Hive OS): the benchmark command of the package.
+Attempts per second (M = million):
 
-| Table | Stock, RTX 5080 | swnmminer, RTX 5080 | Gain | swnmminer, RTX 4090 |
-|---|---|---|---|---|
-| SWX-01 v2 | 334,000 | 17,300,000 | 52x | 20,300,000 |
-| SPA-06 v1 | 246,000 | 11,100,000 | 45x | 15,000,000 |
-| PHY-12 v2 | 1,160,000 | 44,700,000 | 39x | 56,500,000 |
-| ATM-04 v1 | 89,000 | 2,370,000 | 27x | 3,160,000 |
-| SWX-04 v1 | 17,100,000 | 248,000,000 | 15x | 337,000,000 |
-| FIN-01 v2 | 2,220,000 | 25,700,000 | 12x | 36,200,000 |
+| Table | Stock miner, RTX 5080 | swnmminer, RTX 5080, Linux | swnmminer, RTX 5080, Windows | Gain | swnmminer, RTX 4090, Hive OS |
+|---|---|---|---|---|---|
+| SWX-01 v2 | 0.334 M | **17.3 M** | **17.7 M** | **52x** | **20.3 M** |
+| SPA-06 v1 | 0.246 M | **11.1 M** | **11.5 M** | **45x** | **15.0 M** |
+| PHY-12 v2 | 1.16 M | **44.7 M** | **46.1 M** | **39x** | **56.5 M** |
+| ATM-04 v1 | 0.089 M | **2.37 M** | **2.43 M** | **27x** | **3.16 M** |
+| SWX-04 v1 | 17.1 M | **248 M** | **258 M** | **15x** | **337 M** |
+| FIN-01 v2 | 2.22 M | **25.7 M** | **26.4 M** | **12x** | **36.2 M** |
 
-**Windows** is as fast as Linux: on the same RTX 5080 all six tables came within about 5 % of the numbers above.
+Speed per watt and RTX 4090 against RTX 5080:
 
-RTX 3070 Ti (280 W, Hive OS, while mining): PHY-12 16,700,000 and FIN-01 11,000,000; the other tables were not measured.
+| Table | RTX 5080 at 250 W | RTX 4090 at 350 W | RTX 4090 vs. RTX 5080 |
+|---|---|---|---|
+| SWX-01 v2 | 69 k per watt | 58 k per watt | +17 % |
+| SPA-06 v1 | 44 k per watt | 43 k per watt | +35 % |
+| PHY-12 v2 | 179 k per watt | 161 k per watt | +26 % |
+| ATM-04 v1 | 9 k per watt | 9 k per watt | +33 % |
+| SWX-04 v1 | 992 k per watt | 962 k per watt | +36 % |
+| FIN-01 v2 | 103 k per watt | 103 k per watt | +41 % |
+
+RTX 3070 Ti at 280 W, Hive OS, while mining: PHY-12 16.7 M, FIN-01 11.0 M. The other tables were not measured on it.
+
+How it was measured:
+
+- **Stock miner:** built from the public mainnet source `205b3485`, its own benchmark command, on the same RTX 5080.
+- **RTX 5080, Linux:** while mining on the mainnet, 250 W power limit.
+- **RTX 5080, Windows:** benchmark command of the package, 5 seconds per table, 250 W power limit.
+- **RTX 4090:** benchmark command of the package, 4 seconds per table, 350 W power limit.
+- Gain compares the stock miner with swnmminer on Linux. The stock miner was not measured on the RTX 4090.
+- Your numbers depend on the power limit and clocks of the card.
 
 Tables differ in cost, so the speed Hive OS shows changes from block to block. That is normal.
 
