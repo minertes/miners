@@ -1,0 +1,178 @@
+# swnmminer: Swanomaly (SWNM) GPU miner
+
+CUDA GPU miner for [Swanomaly](https://swanomaly.org), a chain whose work is scientific simulation: every block draws one
+table (extreme rainfall, cyclones, geomagnetic storms, market crashes...) and miners run its model. Built from the public
+source [obworldsearch/swanomaly-public](https://github.com/obworldsearch/swanomaly-public), with rewritten CUDA kernels.
+
+| | Download | Guide |
+|---|---|---|
+| Hive OS | [swnmminer-0.2.0.0.tar.gz](https://github.com/minertes/miners/releases/download/swnm-v0.2.0.0/swnmminer-0.2.0.0.tar.gz) | [Hive OS](#hive-os) |
+| Windows 10/11 | [swnmminer-0.2.0.0-windows.zip](https://github.com/minertes/miners/releases/download/swnm-v0.2.0.0/swnmminer-0.2.0.0-windows.zip) | [Windows](#windows) |
+
+NVIDIA RTX 20xx or newer, driver 580 or newer recommended. Dev fee 5 % solo, none in a pool ([details](#dev-fee-5--disclosed)).
+
+### Speed: stock miner and swnmminer
+
+**Attempts per second.** Stock: the public mainnet source `205b3485` with its own benchmark command, RTX 5080. swnmminer on the RTX 5080
+(250 W limit): while mining on the mainnet. RTX 4090 (350 W limit, Hive OS): the benchmark command of the package.
+
+| Table | Stock, RTX 5080 | swnmminer, RTX 5080 | Gain | swnmminer, RTX 4090 |
+|---|---|---|---|---|
+| SWX-01 v2 | 334,000 | 17,300,000 | 52x | 20,300,000 |
+| SPA-06 v1 | 246,000 | 11,100,000 | 45x | 15,000,000 |
+| PHY-12 v2 | 1,160,000 | 44,700,000 | 39x | 56,500,000 |
+| ATM-04 v1 | 89,000 | 2,370,000 | 27x | 3,160,000 |
+| SWX-04 v1 | 17,100,000 | 248,000,000 | 15x | 337,000,000 |
+| FIN-01 v2 | 2,220,000 | 25,700,000 | 12x | 36,200,000 |
+
+**Windows** is as fast as Linux: on the same RTX 5080 all six tables came within about 5 % of the numbers above.
+
+RTX 3070 Ti (280 W, Hive OS, while mining): PHY-12 16,700,000 and FIN-01 11,000,000; the other tables were not measured.
+
+Tables differ in cost, so the speed Hive OS shows changes from block to block. That is normal.
+
+## Before you start
+
+1. **Wallet:** make one at [wallet.swanomaly.org](https://wallet.swanomaly.org). Write the recovery words on paper; nobody else ever needs
+   them, no miner and no pool.
+2. **Address:** copy the public address, `swnm1...`. This is all the miner needs.
+3. **Choose how to mine:**
+
+| | Node / Pool URL | Pool address | Who pays you |
+|---|---|---|---|
+| **Solo, project node (default)** | `https://node-us-central.swanomaly.org` | none | the chain, straight to your address |
+| **Solo, own node** | the node included in the package | none | the chain, straight to your address |
+| **Pool** | the server address of the pool | the pool's `swnm1...` address | the pool, by its own rules |
+
+**Start with the default.** `node-us-central.swanomaly.org` is the project's public node, not a pool: it hands out work, and what you find
+pays your own address. Solo mining here does not mean waiting for a whole block: each block also pays up to 128 shares, and a
+share is 64 times easier to find than a block. Rewards can be spent after 720 blocks, about 24 hours.
+
+**When to use your own node:** you learn of new blocks without the detour over a distant server, and you keep mining when the public node is
+down or busy.
+
+## Hive OS
+
+### 1. Wallet
+
+Wallets → *Add wallet*: coin `SWNM` (type it), address: your `swnm1...` address.
+
+### 2. Flight Sheet
+
+Coin `SWNM`, your wallet, pool **Configure in miner**, miner **Custom** → *Setup Miner Config*:
+
+| Field | Solo, project node (default) | Solo, own node on the rig | Pool |
+|---|---|---|---|
+| Installation URL | `https://github.com/minertes/miners/releases/download/swnm-v0.2.0.0/swnmminer-0.2.0.0.tar.gz` | the same | the same |
+| Miner name | `swnmminer` | the same | the same |
+| Hash algorithm | leave as it is | the same | the same |
+| Wallet and worker template | `%WAL%` | `%WAL%` | `%WAL%` |
+| **Pool URL** | `https://node-us-central.swanomaly.org` | `http://127.0.0.1:18746` | `<server address of the pool>` |
+| Pass | empty | empty | empty |
+| **Extra config arguments** | empty | empty | `--pool <swnm1... address of the pool>` |
+
+- Some GPUs only: add `--devices 0,1` to the extra config arguments.
+- One node for several rigs: Pool URL `http://<its address in your network>:<port>`. Do not open that port to the internet.
+
+### 3. Apply it and check
+
+Apply the Flight Sheet to the rig. After a minute or two, in the Hive Shell:
+
+```bash
+tail -n 40 /var/log/miner/custom/swnmminer.log
+```
+
+| Log line | Meaning |
+|---|---|
+| `engines ready ready=6` | all six engines passed their test |
+| `new work` | mining this block |
+| `shares_verified=N` | shares the node replayed and accepted |
+| `no engine for this table ... table=8010` | harmless: the network does not draw that table |
+
+## Windows
+
+### Solo, project node (default)
+
+1. Download the zip and extract it: right-click, *Extract All...*. Do not run it from inside the zip.
+2. Double-click `START.bat` and paste your `swnm1...` address. It asks once and keeps it in `address.txt`.
+3. One window per GPU opens and mining starts. Close the windows to stop.
+
+### Own node or pool
+
+Open `config.txt` with Notepad, change the lines, save, run `START.bat` again:
+
+| | `NODE=` | `POOL=` |
+|---|---|---|
+| Solo, project node (default) | `https://node-us-central.swanomaly.org` | empty |
+| Solo, own node | `own` | empty |
+| Pool | `<server address of the pool>` | `<swnm1... address of the pool>` |
+
+With `NODE=own`, `START.bat` starts the included node, waits until it has caught up with the network and then starts the GPUs.
+`DEVICES=0,2` uses only those GPUs.
+
+### If Windows stops it
+
+- **"Missing file":** Windows Defender may flag any miner as "CoinMiner", a generic warning for mining software, and remove it. Compare
+  the SHA-256 of the zip with the one on this page before you decide to allow it.
+- **"nvidia-smi not found":** install or update the NVIDIA driver.
+- **Wrong address:** delete `address.txt` and run `START.bat` again.
+
+## Pools
+
+The project runs no pool that we know of, so this page names none. The miner works with pools that run the project's own pool server
+(`swanomaly-pool`). A pool gives you two things: its **server address** and its **`swnm1...` address**. Enter both as shown above; your wallet stays
+your own address. The miner stops if the pool names another address or sends work that pays someone else.
+
+The pool holds the coins until it pays you: choose one you trust, and read its fee and payout rules first.
+
+## The miner
+
+### What is different from the stock miner
+
+| | Stock miner | swnmminer |
+|---|---|---|
+| Engines | downloaded and loaded while mining | **inside the package**, nothing is downloaded at run time |
+| First block of each table | waits while the engine loads and is checked | **all engines ready before the first block** |
+| Several GPUs | one process, one GPU | **one process per GPU** |
+| Stalled block above the engine's range | the miner stops | waits and **asks for the easier template every 3 seconds** |
+| Share a busy pool turns away | lost | **sent again** |
+| Seeds and tickets | made on the CPU | **made on the card** |
+| Node | separate | **included**: the rig can run its own |
+
+### Safety by design
+
+- **Self-test:** every engine must reproduce 1,000 golden vectors on your GPU before it mines.
+- **Checksums:** the launcher and the miner refuse to start if any file differs from `SHA256SUMS`.
+- **The miner refuses work that does not pay the address it mines for.**
+- **Only a public address is needed.** No recovery words, password or wallet file, ever.
+
+Tested on RTX 4090, 3070 Ti and 3070 with Hive OS, and on RTX 5080 with Windows and Linux. RTX 20xx is built in but untested.
+
+## Questions
+
+- **The speed jumps up and down.** Every block draws one of six tables and they differ in cost by a factor of 100. That is normal.
+- **No share yet.** Shares are found by chance. A small rig can wait hours for the first one.
+- **The balance is there but cannot be spent.** Rewards unlock after 720 blocks, about 24 hours.
+- **Where are my rewards?** Look up your address on [explorer.swanomaly.org](https://explorer.swanomaly.org).
+
+## SHA-256
+
+```
+97860fc74ab2a617633da27aaea0f88b71e6f050ea7eb76f1f7463fdf2b8d4f2  swnmminer-0.2.0.0.tar.gz
+5a09e6c0c0190be08aed6352e753e71087fccd5374e66d5134b3958810e7f071  swnmminer-0.2.0.0-windows.zip
+```
+
+## Dev fee: 5 %, disclosed
+
+On the mainnet each GPU process mines **180 seconds of every 3,600** for the developer, from a random start. The miner prints
+`dev fee 5%` at start and a line at every switch. No fee on the testnet or in pool mode.
+
+Dev fee address: `swnm1q8kz6kv5cqhqd6lkxmlgfc5euwemtxku3cw2tszs`
+
+## License
+
+Swanomaly is licensed under Apache-2.0; the license and a notice of the changes ship in the package.
+
+## Changelog
+
+- **0.2.0.0**: first public release. Hive OS and Windows, open lottery (block 300 and later), search on the card, own node included.
