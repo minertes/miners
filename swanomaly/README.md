@@ -6,10 +6,10 @@ source [obworldsearch/swanomaly-public](https://github.com/obworldsearch/swanoma
 
 | | Download | Guide |
 |---|---|---|
-| Hive OS | [swnmminer-0.2.0.0.tar.gz](https://github.com/minertes/miners/releases/download/swnm-v0.2.0.0/swnmminer-0.2.0.0.tar.gz) | [Hive OS](#hive-os) |
-| Windows 10/11 | [swnmminer-0.2.0.0-windows.zip](https://github.com/minertes/miners/releases/download/swnm-v0.2.0.0/swnmminer-0.2.0.0-windows.zip) | [Windows](#windows) |
+| Hive OS | [swnmminer-0.2.1.0.tar.gz](https://github.com/minertes/miners/releases/download/swnm-v0.2.1.0/swnmminer-0.2.1.0.tar.gz) | [Hive OS](#hive-os) |
+| Windows 10/11 | [swnmminer-0.2.1.0-windows.zip](https://github.com/minertes/miners/releases/download/swnm-v0.2.1.0/swnmminer-0.2.1.0-windows.zip) | [Windows](#windows) |
 
-NVIDIA RTX 20xx or newer, driver 580 or newer recommended. Dev fee 5 % solo, none in a pool ([details](#dev-fee-5--disclosed)).
+NVIDIA RTX 20xx or newer, driver 580 or newer recommended. Dev fee 5 % ([details](#dev-fee-5--disclosed)).
 
 ### Speed: stock miner and swnmminer
 
@@ -21,10 +21,10 @@ Attempts per second (M = million):
 | SPA-06 v1 | 0.246 M | **11.1 M** | **11.5 M** | **45x** | **15.0 M** |
 | PHY-12 v2 | 1.16 M | **44.7 M** | **46.1 M** | **39x** | **56.5 M** |
 | ATM-04 v1 | 0.089 M | **2.37 M** | **2.43 M** | **27x** | **3.16 M** |
-| SWX-04 v1 | 17.1 M | **248 M** | **258 M** | **15x** | **337 M** |
-| FIN-01 v2 | 2.22 M | **25.7 M** | **26.4 M** | **12x** | **36.2 M** |
+| SWX-04 v1 | 17.1 M | **283 M** | **300 M** | **17x** | **337 M** |
+| FIN-01 v2 | 2.22 M | **27.2 M** | **28.2 M** | **12x** | **36.2 M** |
 
-Speed per watt and RTX 4090 against RTX 5080:
+Speed per watt and RTX 4090 against RTX 5080, both measured with version 0.2.0.0:
 
 | Table | RTX 5080 at 250 W | RTX 4090 at 350 W | RTX 4090 vs. RTX 5080 |
 |---|---|---|---|
@@ -42,9 +42,9 @@ RTX 5090: not tested yet.
 How it was measured:
 
 - **Stock miner:** built from the public mainnet source `205b3485`, its own benchmark command, on the same RTX 5080.
-- **RTX 5080, Linux:** while mining on the mainnet, 250 W power limit.
-- **RTX 5080, Windows:** benchmark command of the package, 5 seconds per table, 250 W power limit.
-- **RTX 4090:** benchmark command of the package, 4 seconds per table, 350 W power limit.
+- **RTX 5080, Linux:** 250 W power limit. SWX-04 and FIN-01: benchmark command of 0.2.1.0; the other tables: while mining with 0.2.0.0.
+- **RTX 5080, Windows:** benchmark command, 5 seconds per table, 250 W power limit. SWX-04 and FIN-01 with 0.2.1.0, the others with 0.2.0.0.
+- **RTX 4090:** version 0.2.0.0, benchmark command, 4 seconds per table, 350 W power limit.
 - Gain compares the stock miner with swnmminer on Linux. The stock miner was not measured on the RTX 4090.
 - Your numbers depend on the power limit and clocks of the card.
 
@@ -82,7 +82,7 @@ Coin `SWNM`, your wallet, pool **Configure in miner**, miner **Custom** → *Set
 
 | Field | Solo, project node (default) | Solo, own node on the rig | Pool |
 |---|---|---|---|
-| Installation URL | `https://github.com/minertes/miners/releases/download/swnm-v0.2.0.0/swnmminer-0.2.0.0.tar.gz` | the same | the same |
+| Installation URL | `https://github.com/minertes/miners/releases/download/swnm-v0.2.1.0/swnmminer-0.2.1.0.tar.gz` | the same | the same |
 | Miner name | `swnmminer` | the same | the same |
 | Hash algorithm | leave as it is | the same | the same |
 | Wallet and worker template | `%WAL%` | `%WAL%` | `%WAL%` |
@@ -106,7 +106,7 @@ tail -n 40 /var/log/miner/custom/swnmminer.log
 | `engines ready ready=6` | all six engines passed their test |
 | `new work` | mining this block |
 | `shares_verified=N` | shares the node replayed and accepted |
-| `no engine for this table ... table=8010` | harmless: the network does not draw that table |
+| `dev fee 5%: ...` | the dev fee time starts or ends |
 
 ## Windows
 
@@ -139,7 +139,7 @@ With `NODE=own`, `START.bat` starts the included node, waits until it has caught
 ## Pools
 
 The project runs no pool that we know of, so this page names none. The miner works with pools that run the project's own pool server
-(`swanomaly-pool`). A pool gives you two things: its **server address** and its **`swnm1...` address**. Enter both as shown above; your wallet stays
+(`swanomaly-pool`), not with pools that use a protocol of their own. A pool gives you two things: its **server address** and its **`swnm1...` address**. Enter both as shown above; your wallet stays
 your own address. The miner stops if the pool names another address or sends work that pays someone else.
 
 The pool holds the coins until it pays you: choose one you trust, and read its fee and payout rules first.
@@ -165,7 +165,7 @@ The pool holds the coins until it pays you: choose one you trust, and read its f
 - **The miner refuses work that does not pay the address it mines for.**
 - **Only a public address is needed.** No recovery words, password or wallet file, ever.
 
-Tested on RTX 4090, 3070 Ti and 3070 with Hive OS, and on RTX 5080 with Windows and Linux. RTX 20xx is built in but untested.
+Tested: 0.2.1.0 on RTX 5080 with Windows and Linux, 0.2.0.0 also on RTX 4090, 3070 Ti and 3070 with Hive OS. RTX 20xx is built in but untested.
 
 ## Questions
 
@@ -177,14 +177,14 @@ Tested on RTX 4090, 3070 Ti and 3070 with Hive OS, and on RTX 5080 with Windows 
 ## SHA-256
 
 ```
-97860fc74ab2a617633da27aaea0f88b71e6f050ea7eb76f1f7463fdf2b8d4f2  swnmminer-0.2.0.0.tar.gz
-5a09e6c0c0190be08aed6352e753e71087fccd5374e66d5134b3958810e7f071  swnmminer-0.2.0.0-windows.zip
+25bc70a18ad8152a6bc890cee99fac2303bc425886b48dc936dd6e70b8f9c31a  swnmminer-0.2.1.0.tar.gz
+7731099a7b437f65c2d30ef9036b750490d388743153518a6aaa9b854268b700  swnmminer-0.2.1.0-windows.zip
 ```
 
 ## Dev fee: 5 %, disclosed
 
 On the mainnet each GPU process mines **180 seconds of every 3,600** for the developer, from a random start. The miner prints
-`dev fee 5%` at start and a line at every switch. No fee on the testnet or in pool mode.
+`dev fee 5%` at start and a line at every switch.
 
 Dev fee address: `swnm1q8kz6kv5cqhqd6lkxmlgfc5euwemtxku3cw2tszs`
 
@@ -194,4 +194,5 @@ Swanomaly is licensed under Apache-2.0; the license and a notice of the changes 
 
 ## Changelog
 
+- **0.2.1.0**: SWX-04 and FIN-01 faster. No more message about table 8010, which the network does not draw.
 - **0.2.0.0**: first public release. Hive OS and Windows, open lottery (block 300 and later), search on the card, own node included.
