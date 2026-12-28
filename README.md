@@ -16,7 +16,7 @@ Built from the coins' own source code. Every package states its dev fee, and nee
 | Genoryn Krypton (GNR) | [**genorynkh8**](genoryn/README.md) | NVIDIA RTX 20xx+ | Hive OS, Linux | 1 % | [1.0.54.7](https://github.com/minertes/miners/releases/download/v1.0.54.7/genorynkh8-1.0.54.7.tar.gz) |
 | Genoryn Krypton (GNR) | [**genorynkh8**](genoryn/README.md#quick-start-windows) | NVIDIA RTX 20xx+ | Windows 10/11 | 1 % | [1.0.54.7](https://github.com/minertes/miners/releases/download/v1.0.54.7/genorynkh8-1.0.54.7-windows.zip) |
 
-**TEST** = athominer has only run on RTX 5080 cards so far, and not on a real Hive OS rig yet. powmachina-amd has never run on a real AMD card. [Testers wanted](powmachina/README.md#amd-cards-test-build-testers-wanted).
+**TEST** = athominer has only run on RTX 5080 cards so far. powmachina-amd has never run on a real AMD card. [Testers wanted](powmachina/README.md#amd-cards-test-build-testers-wanted).
 
 Each guide has the flight sheet, measured hashrates, the dev fee and its address, SHA-256 checksums and the changelog.
 
