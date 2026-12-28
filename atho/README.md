@@ -15,6 +15,16 @@ NVIDIA GPU miner for [Atho](https://atho.io) (SHA3-384) with its own node, for *
 - About 500 MB of free disk space. No port has to be opened.
 - Solo mining only: there is no public Atho pool, and the public servers give no mining work. The package runs the Atho node on your own machine.
 
+## First start: please wait for the node
+
+**The GPUs stay idle at 0 MH/s until the node has downloaded the chain. This is normal, not an error.**
+
+- In our tests on 28 Dec 2026 (about 3,500 blocks) this took **about 1 minute**. Allow a few minutes on a slow connection or disk; it also gets longer as the chain grows.
+- The log (Hive OS) or the window (Windows) shows the progress: `node syncing: height 1675, 3 peers`, or `Node height: 1675, 3 peers`.
+- Mining starts by itself. On Hive OS the log then says `node synced`; on both systems the first `hashrate total=` line follows a little later.
+- The chain is kept on disk, so later starts only fetch the missing blocks. A newly rented or reinstalled rig starts from zero again.
+- If the height does not rise for 10 minutes, check the internet connection and [tell us](https://github.com/minertes/miners/issues).
+
 ## Speed
 
 One RTX 5080 at stock settings, same card, 12 seconds each:
@@ -69,14 +79,14 @@ Dev fee address: `A29ACDYNXH2CfqEu2GARyusNfYNzWPzxfr3Q5Q8a9dJ8g6e8reUXp`
 | Pool URL | `local` |
 | Extra config arguments (optional) | `--devices 0,2` |
 
-3. Apply it. The node downloads the chain first (about a minute in our test), then the log shows `node synced` and mining starts.
+3. Apply it. [Wait for the node](#first-start-please-wait-for-the-node) (about a minute, 0 MH/s until then), then the log shows `node synced` and mining starts.
 
 Log: `/var/log/miner/custom/athominer.log`. Accepted shares in Hive OS = blocks found for you.
 
 ## Windows
 
 1. Extract the zip, double-click `START.bat` and paste your address once.
-2. The node starts in the background and mining starts in the same window when the chain is there. Ctrl+C stops both.
+2. The node starts in the background and mining starts in the same window when the chain is there ([about a minute](#first-start-please-wait-for-the-node)). Ctrl+C stops both.
 3. `config.txt` selects the GPUs and has a heat guard: mining stops when a GPU stays above 80 C.
 
 Windows Defender may flag any miner as "CoinMiner" and remove files. `START.bat` checks every file against `SHA256SUMS` before it starts.
