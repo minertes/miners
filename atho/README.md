@@ -2,7 +2,7 @@
 
 NVIDIA GPU miner for [Atho](https://atho.io) (SHA3-384) with its own node, for **Hive OS** and **Windows 10/11**. **Dev fee: 5 %** ([how it is taken](#dev-fee-5-)).
 
-> **TEST release 1.0.1.1.** It has mined on mainnet on a real Hive OS rig and found a block on our own PC, both with RTX 5080. It has not run on other GPU models yet.
+> **Tested on RTX 5080 only.** Version 1.0.1.1 has mined on mainnet on a real Hive OS rig and found a block on our own PC, both with RTX 5080. It has not run on other GPU models yet; every GPU is checked against the CPU at start.
 > Please [report](https://github.com/minertes/miners/issues) what works and what does not.
 
 | | Download | SHA-256 |
@@ -117,4 +117,4 @@ The changed files are listed in `NOTICE` in the package. Not made or endorsed by
 
 ## Changelog
 
-- **1.0.1.1** (28 Dec 2026, TEST): first release for Hive OS and Windows.
+- **1.0.1.1** (28 Dec 2026): first release for Hive OS and Windows.

@@ -7,8 +7,8 @@ Built from the coins' own source code. Every package states its dev fee, and nee
 |---|---|---|---|---|---|
 | Swanomaly (SWNM) | [**swnmminer**](swanomaly/README.md#hive-os) | NVIDIA RTX 20xx+ | Hive OS | 5 % | [0.2.1.0](https://github.com/minertes/miners/releases/download/swnm-v0.2.1.0/swnmminer-0.2.1.0.tar.gz) |
 | Swanomaly (SWNM) | [**swnmminer**](swanomaly/README.md#windows) | NVIDIA RTX 20xx+ | Windows 10/11 | 5 % | [0.2.1.0](https://github.com/minertes/miners/releases/download/swnm-v0.2.1.0/swnmminer-0.2.1.0-windows.zip) |
-| Atho (ATHO) | [**athominer**](atho/README.md#hive-os) | NVIDIA GTX 10xx+ | Hive OS | 5 % | [1.0.1.1 **TEST**](https://github.com/minertes/miners/releases/download/atho-v1.0.1.1/athominer-1.0.1.1.tar.gz) |
-| Atho (ATHO) | [**athominer**](atho/README.md#windows) | NVIDIA GTX 10xx+ | Windows 10/11 | 5 % | [1.0.1.1 **TEST**](https://github.com/minertes/miners/releases/download/atho-v1.0.1.1/athominer-1.0.1.1-windows.zip) |
+| Atho (ATHO) | [**athominer**](atho/README.md#hive-os) | NVIDIA GTX 10xx+ | Hive OS | 5 % | [1.0.1.1](https://github.com/minertes/miners/releases/download/atho-v1.0.1.1/athominer-1.0.1.1.tar.gz) |
+| Atho (ATHO) | [**athominer**](atho/README.md#windows) | NVIDIA GTX 10xx+ | Windows 10/11 | 5 % | [1.0.1.1](https://github.com/minertes/miners/releases/download/atho-v1.0.1.1/athominer-1.0.1.1-windows.zip) |
 | QUBIQOIN (QBQ) | [**qubiqoinkh8**](qubiqoin/README.md) | NVIDIA RTX 20xx+ | Hive OS | 1 % | [1.2.10.2](https://github.com/minertes/miners/releases/download/qbq-v1.2.10.2/qubiqoinkh8-1.2.10.2.tar.gz) |
 | PowMachina (POWM) | [**powmachina**](powmachina/README.md) | NVIDIA RTX 20xx+, CPU | Hive OS | 0.25 % | [1.0.3.1](https://github.com/minertes/miners/releases/download/powm-v1.0.3.1/powmachina-1.0.3.1.tar.gz) |
 | PowMachina (POWM) | [**powmachina-amd**](powmachina/README.md#amd-cards-test-build-testers-wanted) | AMD Radeon RX 5000 to 9000 | Hive OS | 0.25 % | [1.0.3.1 **TEST**](https://github.com/minertes/miners/releases/download/powm-amd-v1.0.3.1-test/powmachina-amd-1.0.3.1.tar.gz) |
@@ -16,7 +16,9 @@ Built from the coins' own source code. Every package states its dev fee, and nee
 | Genoryn Krypton (GNR) | [**genorynkh8**](genoryn/README.md) | NVIDIA RTX 20xx+ | Hive OS, Linux | 1 % | [1.0.54.7](https://github.com/minertes/miners/releases/download/v1.0.54.7/genorynkh8-1.0.54.7.tar.gz) |
 | Genoryn Krypton (GNR) | [**genorynkh8**](genoryn/README.md#quick-start-windows) | NVIDIA RTX 20xx+ | Windows 10/11 | 1 % | [1.0.54.7](https://github.com/minertes/miners/releases/download/v1.0.54.7/genorynkh8-1.0.54.7-windows.zip) |
 
-**TEST** = athominer has only run on RTX 5080 cards so far. powmachina-amd has never run on a real AMD card. [Testers wanted](powmachina/README.md#amd-cards-test-build-testers-wanted).
+athominer has only run on RTX 5080 cards so far.
+
+**TEST** = powmachina-amd has never run on a real AMD card. [Testers wanted](powmachina/README.md#amd-cards-test-build-testers-wanted).
 
 Each guide has the flight sheet, measured hashrates, the dev fee and its address, SHA-256 checksums and the changelog.
 
