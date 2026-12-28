@@ -186,6 +186,8 @@ Tested on RTX 5080 (Windows and Linux) and RTX 4090 (Hive OS). RTX 5090 and RTX 
 On the mainnet each GPU process mines **180 seconds of every 3,600** for the developer, from a random start. The miner prints
 `dev fee 5%` at start and a line at every switch.
 
+Shares and blocks found in that time go to the dev fee address. Since 0.2.1.0 this applies everywhere, pools included.
+
 Dev fee address: `swnm1q8kz6kv5cqhqd6lkxmlgfc5euwemtxku3cw2tszs`
 
 ## License
@@ -195,4 +197,5 @@ Swanomaly is licensed under Apache-2.0; the license and a notice of the changes 
 ## Changelog
 
 - **0.2.1.0**: SWX-04 and FIN-01 faster. No more message about table 8010, which the network does not draw.
+  The dev fee now applies everywhere, pools included.
 - **0.2.0.0**: first public release. Hive OS and Windows, open lottery (block 300 and later), search on the card, own node included.
