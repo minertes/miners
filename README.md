@@ -3,6 +3,10 @@
 GPU miners for new proof-of-work coins, packaged for **Hive OS**, **Linux** and **Windows**.
 Built from the coins' own source code. Every package states its dev fee, and needs only your public address.
 
+> **Please note:** these miners are made for the community in the early days of a new coin,
+> when no Hive OS miner exists for it yet. They do not get long-term updates or maintenance.
+> Please keep this in mind when you use them, and check whether a newer or faster miner is available for your coin.
+
 | Coin | Setup guide | GPUs | Platform | Dev fee | Download |
 |---|---|---|---|---|---|
 | Swanomaly (SWNM) | [**swnmminer**](swanomaly/README.md#hive-os) | NVIDIA RTX 20xx+ | Hive OS | 5 % | [0.2.1.0](https://github.com/minertes/miners/releases/download/swnm-v0.2.1.0/swnmminer-0.2.1.0.tar.gz) |
