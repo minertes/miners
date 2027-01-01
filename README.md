@@ -9,6 +9,8 @@ Built from the coins' own source code. Every package states its dev fee, and nee
 
 | Coin | Setup guide | GPUs | Platform | Dev fee | Download |
 |---|---|---|---|---|---|
+| Internet Money (IMN) | [**imnminer**](imoney/README.md#hive-os) | NVIDIA RTX 20xx+, 6 GB+ | Hive OS | 2 % | [1.1.0.2](https://github.com/minertes/miners/releases/download/imn-v1.1.0.2/imnminer-1.1.0.2.tar.gz) |
+| Internet Money (IMN) | [**imnminer**](imoney/README.md#windows) | NVIDIA RTX 20xx+, 6 GB+ | Windows 10/11 | 2 % | [1.1.0.1](https://github.com/minertes/miners/releases/download/imn-v1.1.0.2/imnminer-1.1.0.1-windows.zip) |
 | Swanomaly (SWNM) | [**swnmminer**](swanomaly/README.md#hive-os) | NVIDIA RTX 20xx+ | Hive OS | 5 % | [0.2.1.0](https://github.com/minertes/miners/releases/download/swnm-v0.2.1.0/swnmminer-0.2.1.0.tar.gz) |
 | Swanomaly (SWNM) | [**swnmminer**](swanomaly/README.md#windows) | NVIDIA RTX 20xx+ | Windows 10/11 | 5 % | [0.2.1.0](https://github.com/minertes/miners/releases/download/swnm-v0.2.1.0/swnmminer-0.2.1.0-windows.zip) |
 | Atho (ATHO) | [**athominer**](atho/README.md#hive-os) | NVIDIA GTX 10xx+ | Hive OS | 5 % | [1.0.1.1](https://github.com/minertes/miners/releases/download/atho-v1.0.1.1/athominer-1.0.1.1.tar.gz) |
