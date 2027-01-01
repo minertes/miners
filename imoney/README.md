@@ -26,6 +26,7 @@ NVIDIA GPU miner for [Internet Money](https://internetmoneynetwork.org) (FishHas
 |---|---|---|---|
 | **RTX 5080** | 21.5 MH/s, 179 W | **74.3 MH/s, 213 W** | **3.5 times as fast** |
 | **RTX 5090** | not measured | **about 140 MH/s, about 390 W** | |
+| **RTX 4080 Super** | not measured | **about 52 MH/s** | reported by a user |
 
 Per watt, the RTX 5080 does 0.35 MH/s instead of 0.12. The RTX 5090 does about 0.36.
 
@@ -53,7 +54,7 @@ All on IMN mainnet:
 | Windows package, solo | RTX 5080 | 74.5 MH/s, block found and accepted, **0 rejected** (a run of about 80 seconds) |
 | Hive OS, solo, same miner before the fee was added | RTX 5080, RTX 5090 | blocks found and accepted |
 
-Not tested yet: RTX 20xx, 30xx and 40xx, other 50xx models, pools other than the project's, the Hive OS package with the fee in solo mode,
+Not tested yet: RTX 20xx and 30xx, other 40xx and 50xx models, pools other than the project's, the Hive OS package with the fee in solo mode,
 accepted shares with the Windows package on a pool, and the speed on Ubuntu (a user's shares were accepted there on the project's pool).
 
 ## Dev fee: 2 %
