@@ -9,9 +9,9 @@ NVIDIA GPU miner for [Internet Money](https://internetmoneynetwork.org) (FishHas
 | Windows | [imnminer-1.1.0.1-windows.zip](https://github.com/minertes/miners/releases/download/imn-v1.1.0.2/imnminer-1.1.0.1-windows.zip) | `e176b0f4ac5295d04629d2a548ab29a5c17cda5d18c4b9084fc702583ed5e066` |
 
 > **No warranty.** This miner comes as it is, without guaranteed support or updates. If it does not work well on your machine, please use another miner.
-> Mined on mainnet with RTX 5080: the Hive OS package on the project's pool, the Windows package solo. Other combinations may have problems we have not seen.
+> We tested it on real machines before the release: see [what was tested](#tested).
 
-**Contents:** [Speed](#speed) · [Dev fee](#dev-fee-2-) · [Solo or pool](#solo-or-pool) · [Hive OS](#hive-os) · [Windows](#windows) · [Problems](#problems) · [The coin](#the-coin)
+**Contents:** [Speed](#speed) · [Tested](#tested) · [Dev fee](#dev-fee-2-) · [Solo or pool](#solo-or-pool) · [Hive OS](#hive-os) · [Windows](#windows) · [Problems](#problems) · [The coin](#the-coin)
 
 ## What you need
 
@@ -42,6 +42,19 @@ Per watt, the RTX 5080 does 0.35 MH/s instead of 0.12. The RTX 5090 does about 0
 
 **Why it is faster:** FishHash is limited by the card's memory. Eight GPU threads work on one hash together, so each 128 byte dataset item is one
 memory read instead of eight. The proof of work is unchanged: at every start each card is checked against the CPU, and mining begins only if the results match.
+
+## Tested
+
+All on IMN mainnet, 1 January 2027:
+
+| What | Machine | Result |
+|---|---|---|
+| Hive OS package, project's pool | rig with 7x RTX 5080 | about 75 MH/s per card, more than 900 shares accepted, **0 rejected**, dev fee began and ended as stated |
+| Windows package, solo | Windows 11, RTX 5080 | 74.5 MH/s, block found and accepted, **0 rejected** (a run of about 80 seconds) |
+| Hive OS, solo, same miner before the fee was added | rigs with 7x RTX 5080 and 8x RTX 5090 | blocks found and accepted |
+
+Not tested yet: RTX 20xx, 30xx and 40xx, other 50xx models, pools other than the project's, the Hive OS package with the fee in solo mode,
+and accepted shares with the Windows package on a pool.
 
 ## Dev fee: 2 %
 
