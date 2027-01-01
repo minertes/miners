@@ -31,12 +31,12 @@ Per watt, the RTX 5080 does 0.35 MH/s instead of 0.12. The RTX 5090 does about 0
 
 **How this was measured**
 
-- RTX 5080: both miners on the same card with a 250 W power limit, imnminer as a 10 minute average. On a rented Hive OS rig with 7 cards it
-  showed about 75 MH/s per card, on Windows 74.5 MH/s.
+- RTX 5080: both miners on the same card with a 250 W power limit, imnminer as a 10 minute average. On Hive OS it
+  showed about 75 MH/s, on Windows 74.5 MH/s.
 - The official miner (OpenCL, built from source) **did not start on our RTX 5080** as released: `CL_INVALID_BUFFER_SIZE`. The 21.5 MH/s are
   from our own small change that splits its dataset into two buffers. Other cards, drivers or later versions may behave differently.
-- RTX 5090: read from the log of a rented Hive OS rig with 8 cards, running our build without the fee. The power is what that rig showed
-  per card; we did not note its power limit.
+- RTX 5090: read from the log on Hive OS, running our build without the fee. The power is what Hive OS showed; we did not note the
+  power limit.
 - The dev fee is not subtracted. With it, 74.3 MH/s are 72.8 MH/s for you.
 - Other cards have not been measured. [Tell us](https://github.com/minertes/miners/issues) what yours does.
 
@@ -45,13 +45,13 @@ memory read instead of eight. The proof of work is unchanged: at every start eac
 
 ## Tested
 
-All on IMN mainnet, 1 January 2027:
+All on IMN mainnet:
 
-| What | Machine | Result |
+| What | Card | Result |
 |---|---|---|
-| Hive OS package, project's pool | rig with 7x RTX 5080 | about 75 MH/s per card, more than 900 shares accepted, **0 rejected**, dev fee began and ended as stated |
-| Windows package, solo | Windows 11, RTX 5080 | 74.5 MH/s, block found and accepted, **0 rejected** (a run of about 80 seconds) |
-| Hive OS, solo, same miner before the fee was added | rigs with 7x RTX 5080 and 8x RTX 5090 | blocks found and accepted |
+| Hive OS package, project's pool | RTX 5080 | about 75 MH/s, shares accepted, **0 rejected**, dev fee began and ended as stated |
+| Windows package, solo | RTX 5080 | 74.5 MH/s, block found and accepted, **0 rejected** (a run of about 80 seconds) |
+| Hive OS, solo, same miner before the fee was added | RTX 5080, RTX 5090 | blocks found and accepted |
 
 Not tested yet: RTX 20xx, 30xx and 40xx, other 50xx models, pools other than the project's, the Hive OS package with the fee in solo mode,
 and accepted shares with the Windows package on a pool.
