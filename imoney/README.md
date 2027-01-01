@@ -1,22 +1,22 @@
 # imnminer: Internet Money (IMN) GPU miner
 
-NVIDIA GPU miner for [Internet Money](https://internetmoneynetwork.org) (FishHash), for **Hive OS** and **Windows 10/11**.
+NVIDIA GPU miner for [Internet Money](https://internetmoneynetwork.org) (FishHash), for **Hive OS**, **Ubuntu** and **Windows 10/11**.
 **Solo** with its own node, or on a **pool**. **Dev fee: 2 %** ([how it is taken](#dev-fee-2-)).
 
 | | Download | SHA-256 |
 |---|---|---|
-| Hive OS | [imnminer-1.1.0.2.tar.gz](https://github.com/minertes/miners/releases/download/imn-v1.1.0.2/imnminer-1.1.0.2.tar.gz) | `2961503d44965dc0aea9af2d900a1c5e7d2dd6312e9bbac5000af479ae584509` |
+| Hive OS, Ubuntu | [imnminer-1.1.0.2.tar.gz](https://github.com/minertes/miners/releases/download/imn-v1.1.0.2/imnminer-1.1.0.2.tar.gz) | `2961503d44965dc0aea9af2d900a1c5e7d2dd6312e9bbac5000af479ae584509` |
 | Windows | [imnminer-1.1.0.1-windows.zip](https://github.com/minertes/miners/releases/download/imn-v1.1.0.2/imnminer-1.1.0.1-windows.zip) | `e176b0f4ac5295d04629d2a548ab29a5c17cda5d18c4b9084fc702583ed5e066` |
 
 > **Community miner.** Made for the early days of IMN and shared as it is. We tested it on real machines: see [what was tested](#tested).
 > Your hashrate and feedback are welcome in the [issues](https://github.com/minertes/miners/issues).
 
-**Contents:** [Speed](#speed) · [Tested](#tested) · [Dev fee](#dev-fee-2-) · [Solo or pool](#solo-or-pool) · [Hive OS](#hive-os) · [Windows](#windows) · [Problems](#problems) · [The coin](#the-coin)
+**Contents:** [Speed](#speed) · [Tested](#tested) · [Dev fee](#dev-fee-2-) · [Solo or pool](#solo-or-pool) · [Hive OS](#hive-os) · [Ubuntu](#ubuntu) · [Windows](#windows) · [Problems](#problems) · [The coin](#the-coin)
 
 ## What you need
 
 - An NVIDIA card, RTX 20 series or newer, with **6 GB of memory or more**. The dataset alone takes 4.6 GB. AMD cards are not supported.
-- Driver 525 or newer on Hive OS, 528 or newer on Windows. RTX 50xx needs 570 / 572 or newer.
+- Driver 525 or newer on Hive OS and Ubuntu, 528 or newer on Windows. RTX 50xx needs 570 / 572 or newer.
 - Solo only: 1 GB of free disk space for the chain. No port has to be opened.
 - An IMN address (`imn:...`). Make the wallet with the project's own software and keep the recovery words on paper.
 
@@ -54,7 +54,7 @@ All on IMN mainnet:
 | Hive OS, solo, same miner before the fee was added | RTX 5080, RTX 5090 | blocks found and accepted |
 
 Not tested yet: RTX 20xx, 30xx and 40xx, other 50xx models, pools other than the project's, the Hive OS package with the fee in solo mode,
-and accepted shares with the Windows package on a pool.
+accepted shares with the Windows package on a pool, and the speed on Ubuntu (a user's shares were accepted there on the project's pool).
 
 ## Dev fee: 2 %
 
@@ -119,6 +119,52 @@ A good start looks like this:
 
 Logs: `/var/log/miner/custom/imnminer.log`, the node's in `imnminer.node.log`. Solo, "accepted" counts blocks; on a pool, shares.
 
+## Ubuntu
+
+The Hive OS package also runs on Ubuntu 20.04 or newer (64-bit), from a terminal. Download and unpack it:
+
+```
+wget https://github.com/minertes/miners/releases/download/imn-v1.1.0.2/imnminer-1.1.0.2.tar.gz
+tar xzf imnminer-1.1.0.2.tar.gz
+cd imnminer
+sha256sum -c SHA256SUMS
+```
+
+Put your own address in the first line of the commands below. They start one miner for each card.
+
+**Pool:**
+
+```
+ADDRESS=imn:your_address
+export CUDA_DEVICE_ORDER=PCI_BUS_ID
+for i in $(nvidia-smi --query-gpu=index --format=csv,noheader); do
+  ./imn-cuda-miner --pool pool.internetmoneynetwork.org:18557 --address $ADDRESS.gpu$i --genesis $(cat GENESIS) --device $i &
+done
+```
+
+**Solo:** start the node in a first terminal and leave it open:
+
+```
+ADDRESS=imn:your_address
+S=internetmoneynetwork.org
+./imoney-node --data-dir ./chain --rpc-bind 127.0.0.1:18556 --mining-address $ADDRESS \
+  --peers seed.$S:18555,seed1.$S:18555,seed2.$S:18555,seed3.$S:18555
+```
+
+Wait until it has the chain: `curl -s http://127.0.0.1:18556/api/v1/info` shows `total_blocks`, which should rise only slowly, about one every 5 seconds.
+Then start the miners in a second terminal, in the same folder:
+
+```
+ADDRESS=imn:your_address
+export CUDA_DEVICE_ORDER=PCI_BUS_ID
+for i in $(nvidia-smi --query-gpu=index --format=csv,noheader); do
+  ./imn-cuda-miner --node http://127.0.0.1:18556 --address $ADDRESS --genesis $(cat GENESIS) --device $i &
+done
+```
+
+**Stop the miners:** `pkill -TERM imn-cuda-miner`. Stop the node with Ctrl+C.
+Started this way, a miner that ends is not restarted, and nothing watches the temperature: keep an eye on `nvidia-smi`.
+
 ## Windows
 
 1. **Extract the zip** (right-click, *Extract All...*). Do not run it from inside the zip.
@@ -141,6 +187,7 @@ Logs: `/var/log/miner/custom/imnminer.log`, the node's in `imnminer.node.log`. S
 | `waiting for the chain` | Normal at the first solo start. If the number of blocks does not rise for 10 minutes, check the internet connection. |
 | `NO PEERS for a minute: mining waits` | The node lost the network. Mining goes on by itself when it is back. |
 | `out of memory` | The card has less than 6 GB, or another miner is still running on it. |
+| A rate far too low, such as 1 or 2 MH/s | The card may be held at low clocks. Look at `nvidia-smi` while mining. On Ubuntu, `sudo nvidia-smi -rgc` and `sudo nvidia-smi -rmc` remove clock locks; then restart the PC. |
 | `driver ... is too old` | Update the NVIDIA driver. |
 | `the wallet in the Flight Sheet is not an IMN address` | The wallet must be your `imn:...` address. |
 | Port 18555 or 18556 is in use (Windows) | Another IMN node runs on this PC. Close it, or mine on a pool. |
