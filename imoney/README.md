@@ -8,8 +8,8 @@ NVIDIA GPU miner for [Internet Money](https://internetmoneynetwork.org) (FishHas
 | Hive OS | [imnminer-1.1.0.2.tar.gz](https://github.com/minertes/miners/releases/download/imn-v1.1.0.2/imnminer-1.1.0.2.tar.gz) | `2961503d44965dc0aea9af2d900a1c5e7d2dd6312e9bbac5000af479ae584509` |
 | Windows | [imnminer-1.1.0.1-windows.zip](https://github.com/minertes/miners/releases/download/imn-v1.1.0.2/imnminer-1.1.0.1-windows.zip) | `e176b0f4ac5295d04629d2a548ab29a5c17cda5d18c4b9084fc702583ed5e066` |
 
-> **No warranty.** This miner comes as it is, without guaranteed support or updates. If it does not work well on your machine, please use another miner.
-> We tested it on real machines before the release: see [what was tested](#tested).
+> **Community miner.** Made for the early days of IMN and shared as it is. We tested it on real machines: see [what was tested](#tested).
+> Your hashrate and feedback are welcome in the [issues](https://github.com/minertes/miners/issues).
 
 **Contents:** [Speed](#speed) · [Tested](#tested) · [Dev fee](#dev-fee-2-) · [Solo or pool](#solo-or-pool) · [Hive OS](#hive-os) · [Windows](#windows) · [Problems](#problems) · [The coin](#the-coin)
 
