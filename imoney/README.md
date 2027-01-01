@@ -22,11 +22,11 @@ NVIDIA GPU miner for [Internet Money](https://internetmoneynetwork.org) (FishHas
 
 ## Speed
 
-| Card | Official miner 1.0.0 | imnminer | |
+| Card | imnminer (this miner) | Official miner 1.0.0 | |
 |---|---|---|---|
-| **RTX 5080** | 21.5 MH/s, 179 W | **74.3 MH/s, 213 W** | **3.5 times as fast** |
-| **RTX 5090** | not measured | **about 140 MH/s, about 390 W** | |
-| **RTX 4080 Super** | not measured | **about 52 MH/s** | reported by a user |
+| **RTX 5080** | **74.3 MH/s, 213 W** | 21.5 MH/s, 179 W | **3.5 times as fast** |
+| **RTX 5090** | **about 140 MH/s, about 390 W** | - | |
+| **RTX 4080 Super** | **about 52 MH/s** | - | reported by a user |
 
 Per watt, the RTX 5080 does 0.35 MH/s instead of 0.12. The RTX 5090 does about 0.36.
 
